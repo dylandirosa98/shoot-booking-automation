@@ -104,7 +104,17 @@ def _parse_duration_minutes(duration_str: str) -> int | None:
         return None
 
 
+def _retry_missing_client_names():
+    """Best effort: never let a name retry break a page or a webhook."""
+    from .client_names import retry_missing_client_names
+    try:
+        retry_missing_client_names()
+    except Exception:  # noqa: BLE001
+        logger.exception("Client name retry failed")
+
+
 def dashboard(request):
+    _retry_missing_client_names()
     videographers = Videographer.objects.prefetch_related("service_states").all().order_by("state", "-rating")
 
     # Group by every state served, not just each videographer's home state.
@@ -701,11 +711,13 @@ def pipedrive_webhook(request):
     if action == "create":
         shoot = handle_new_shoot(**kwargs)
         apply_client_name(shoot, activity_data)
+        _retry_missing_client_names()
         return JsonResponse({"status": "ok", "action": "created", "shoot_id": shoot.id, "shoot_status": shoot.status})
 
     # action == "change"
     shoot, taken = handle_updated_shoot(**kwargs)
     apply_client_name(shoot, activity_data)
+    _retry_missing_client_names()
     return JsonResponse({"status": "ok", "action": taken, "shoot_id": shoot.id, "shoot_status": shoot.status})
 
 

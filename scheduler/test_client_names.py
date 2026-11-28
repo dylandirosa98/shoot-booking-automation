@@ -6,7 +6,8 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
-from .client_names import backfill_client_names
+from . import client_names
+from .client_names import backfill_client_names, retry_missing_client_names
 from .models import SchedulingSettings, Shoot
 
 
@@ -150,3 +151,55 @@ class ClientNameEditTests(TestCase):
         from django.test import Client
         response = Client(enforce_csrf_checks=True).post(self.url, {"client_name": "X"})
         self.assertEqual(response.status_code, 403)
+
+
+class FailingSource:
+    def __init__(self):
+        self.calls = []
+
+    def get_activity(self, activity_id):
+        self.calls.append(activity_id)
+        raise RuntimeError("CRM read failed (HTTP 401)")
+
+
+class ClientNameRetryTests(TestCase):
+    def setUp(self):
+        client_names._last_retry_at = None
+        soon = timezone.now() + timedelta(days=3)
+        Shoot.objects.create(pipedrive_activity_id="11", title="Shoot booking", location="A", shoot_datetime=soon)
+        Shoot.objects.create(pipedrive_activity_id="12", title="Shoot booking", location="B",
+                             shoot_datetime=soon + timedelta(hours=1))
+
+    def test_fills_blank_upcoming_names(self):
+        source = FakeSource({"11": {"person_name": "Brandon Collins"}, "12": {"person_name": "Kyle Knott"}})
+        self.assertEqual(retry_missing_client_names(source=source), 2)
+        self.assertEqual(Shoot.objects.get(pipedrive_activity_id="11").client_name, "Brandon Collins")
+
+    def test_is_throttled_between_runs(self):
+        source = FakeSource({})
+        retry_missing_client_names(source=source)
+        retry_missing_client_names(source=source)
+        self.assertEqual(source.calls, ["11", "12"])
+
+    def test_stops_at_first_failure(self):
+        source = FailingSource()
+        with self.assertLogs("scheduler.client_names", "WARNING") as logs:
+            self.assertEqual(retry_missing_client_names(source=source), 0)
+        self.assertEqual(source.calls, ["11"])
+        self.assertIn("HTTP 401", "\n".join(logs.output))
+
+    def test_never_overwrites_a_name_set_meanwhile(self):
+        class RacingSource(FakeSource):
+            def get_activity(self, activity_id):
+                Shoot.objects.filter(pipedrive_activity_id=str(activity_id)).update(client_name="Synced")
+                return {"person_name": "Stale"}
+        retry_missing_client_names(source=RacingSource({}))
+        self.assertEqual(Shoot.objects.get(pipedrive_activity_id="11").client_name, "Synced")
+
+    def test_dashboard_view_retries_blank_names(self):
+        source = FakeSource({"11": {"person_name": "Brandon Collins"}})
+        User.objects.create_superuser("admin", "a@example.com", "pw")
+        self.client.login(username="admin", password="pw")
+        with patch("scheduler.reminder_integration.get_reminder_source", return_value=source):
+            response = self.client.get("/")
+        self.assertContains(response, "Brandon Collins")

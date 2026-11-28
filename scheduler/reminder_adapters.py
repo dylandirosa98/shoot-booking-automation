@@ -48,14 +48,17 @@ class PipedriveReminderSource:
             if result.status_code == 404:
                 return None
             if result.status_code != 200:
-                raise SourceError("CRM read failed")
+                raise SourceError(f"CRM read failed (HTTP {result.status_code})")
             payload = result.json()
             if not isinstance(payload, dict) or payload.get("success") is not True:
                 raise SourceError("Invalid CRM response")
             return payload
-        except (requests.RequestException, ValueError):
-            pass
-        raise SourceError("CRM read failed")
+        except requests.RequestException as exc:
+            reason = type(exc).__name__
+        except ValueError:
+            reason = "unreadable response"
+        # Raised outside the except block so no provider detail is chained on.
+        raise SourceError(f"CRM read failed ({reason})")
 
     def get_activity(self, activity_id):
         if (isinstance(activity_id, bool) or not isinstance(activity_id, (int, str))
