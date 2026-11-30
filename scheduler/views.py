@@ -184,7 +184,9 @@ def edits_dashboard(request):
 def shoots_list(request):
     """All shoots, with optional ?filter=upcoming|past|cancelled|failed|confirmed|all"""
     filter_key = request.GET.get("filter", "all")
-    qs = Shoot.objects.all().prefetch_related("invites__videographer")
+    # Every row's invites and videographers come from a few bulk queries (not two per shoot: with all
+    # ~700 shoots that was ~1,300 queries and several seconds on a small server).
+    qs = Shoot.objects.select_related("confirmed_videographer").prefetch_related("invites__videographer")
     now = timezone.now()
 
     if filter_key == "upcoming":
@@ -198,7 +200,7 @@ def shoots_list(request):
         qs = qs.order_by("-shoot_datetime")
 
     for s in qs:
-        sent = list(s.invites.exclude(google_event_id="").order_by("rank"))
+        sent = sorted((i for i in s.invites.all() if i.google_event_id), key=lambda i: (i.rank, i.id))
         s.current_invitee = sent[-1] if sent else None
         s.prior_invitees = sent[:-1] if len(sent) > 1 else []
 

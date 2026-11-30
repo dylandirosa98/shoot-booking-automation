@@ -376,3 +376,35 @@ Shoot.objects.filter(pipedrive_activity_id='1003').delete()
             self.assertEqual(fp_source["scheduler.shoot"][0], fp_target["scheduler.shoot"][0])
             self.assertNotEqual(fp_source["scheduler.shoot"][1], fp_target["scheduler.shoot"][1])
             self.assertEqual(fp_source["scheduler.invite"], fp_target["scheduler.invite"])
+
+
+class ShootsListSpeedTests(TestCase):
+    """The All shoots page must not make queries per row (it was ~2 per shoot: 1,269 for 693 shoots)."""
+
+    def test_same_rows_with_a_fixed_number_of_queries(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        user = User.objects.create_user("jack", password="pw-for-tests-only", is_staff=True)
+        people = [Videographer.objects.create(name=f"V{i}", email=f"v{i}@example.com", state="PA", rating=4) for i in range(3)]
+        for n in range(30):
+            shoot = Shoot.objects.create(pipedrive_activity_id=str(500 + n), location="Rink, Philadelphia, PA",
+                                         shoot_datetime=timezone.now() + timedelta(days=n - 10),
+                                         status="confirmed" if n % 3 == 0 else "pending",
+                                         confirmed_videographer=people[0] if n % 3 == 0 else None)
+            Invite.objects.create(shoot=shoot, videographer=people[1], rank=0, score=4, google_event_id="e1",
+                                  status="declined", expires_at=timezone.now())
+            Invite.objects.create(shoot=shoot, videographer=people[2], rank=1, score=3, google_event_id="e2" if n % 2 else "",
+                                  expires_at=timezone.now())
+        client = Client()
+        client.force_login(user)
+        with CaptureQueriesContext(connection) as queries:
+            response = client.get("/shoots/")
+        self.assertEqual(response.status_code, 200)
+        self.assertLess(len(queries), 25)
+        rows = {s.pipedrive_activity_id: s for s in response.context["shoots"]}
+        self.assertEqual(len(rows), 30)
+        # current invitee = the highest-ranked invite that was actually sent (has a Calendar event)
+        self.assertEqual(rows["501"].current_invitee.videographer.name, "V2")   # odd: rank 1 was sent
+        self.assertEqual(rows["502"].current_invitee.videographer.name, "V1")   # even: only rank 0 was sent
+        self.assertEqual([i.videographer.name for i in rows["501"].prior_invitees], ["V1"])
+        self.assertContains(response, "V0")  # confirmed videographer shown
