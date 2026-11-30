@@ -47,6 +47,37 @@ describe("visitor requests", () => {
     expect(seen[0].headers.get("X-Forwarded-Proto")).toBe("https");
   });
 
+  it("wait through a container restart and resend, body included", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    let calls = 0;
+    const bodies: string[] = [];
+    const container: Fetcher = { fetch: async (req) => {
+      calls++;
+      bodies.push(await req.text());
+      if (calls <= 3) return new Response(calls === 1 ? "Container suddenly disconnected, try again"
+        : "Error proxying request to container: The container is not running, consider calling start()", { status: 500 });
+      return new Response("ok", { status: 200 });
+    } };
+    const res = await handleFetch(new Request("https://scheduler.puckpromedia.com/webhook/pipedrive/", {
+      method: "POST", body: '{"meta":{}}', headers: { "Content-Type": "application/json" },
+    }), container, { waitMs: 1 });
+    expect(res.status).toBe(200);
+    expect(calls).toBe(4);
+    expect(bodies).toEqual(Array(4).fill('{"meta":{}}'));
+  });
+
+  it("give up after the retries and pass on the last answer; never retry the app's own errors", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    let calls = 0;
+    const down: Fetcher = { fetch: async () => { calls++; return new Response("Error proxying request to container: x", { status: 500 }); } };
+    expect((await handleFetch(new Request("https://scheduler.puckpromedia.com/"), down, { retries: 2, waitMs: 1 })).status).toBe(500);
+    expect(calls).toBe(3);
+    calls = 0;
+    const appError: Fetcher = { fetch: async () => { calls++; return new Response("<h1>Server Error (500)</h1>", { status: 500, headers: { "content-type": "text/html" } }); } };
+    expect((await handleFetch(new Request("https://scheduler.puckpromedia.com/"), appError, { waitMs: 1 })).status).toBe(500);
+    expect(calls).toBe(1);
+  });
+
   it("pass the container's answer through unchanged", async () => {
     const { container } = fakeContainer(() => new Response("redirect", { status: 302, headers: { Location: "/admin/login/?next=/" } }));
     const res = await handleFetch(new Request("https://scheduler.puckpromedia.com/"), container);

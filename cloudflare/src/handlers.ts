@@ -82,15 +82,22 @@ export async function isContainerUnavailable(response: Response): Promise<boolea
   if (response.status !== 500 && response.status !== 503) return false;
   if ((response.headers.get("content-type") ?? "").includes("text/html")) return false;  // Django's own error page
   const text = await response.clone().text();
-  return /^(Error proxying request to container|Failed to start container|There is no Container instance)/.test(text);
+  return /^(Error proxying request to container|Failed to start container|There is no Container instance|Container suddenly disconnected)/.test(text);
 }
 
 export function publicHosts(env: SchedulerEnv): string[] {
   return String(env.PUBLIC_HOSTS ?? "").split(",").map((h) => h.trim()).filter(Boolean);
 }
 
-/** A visitor's request, as the container should see it. /internal/* is only for the cron below. */
-export async function handleFetch(request: Request, container: Fetcher): Promise<Response> {
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * A visitor's request, as the container should see it. /internal/* is only for the cron below.
+ * While the container restarts (deploys, host maintenance: about 20 s) the request waits and is
+ * resent, so visitors and webhooks get a slow answer instead of an error.
+ */
+export async function handleFetch(request: Request, container: Fetcher,
+                                  opts: { retries?: number; waitMs?: number } = {}): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname.startsWith("/internal/")) {
     return new Response("Not found", { status: 404 });
@@ -99,7 +106,15 @@ export async function handleFetch(request: Request, container: Fetcher): Promise
   headers.set("X-Forwarded-Proto", "https");
   headers.set("X-Forwarded-Host", url.host);
   headers.delete("X-Cron-Secret");
-  return container.fetch(new Request(request, { headers }));
+  const forwarded = new Request(request, { headers });
+  const retries = opts.retries ?? 15, waitMs = opts.waitMs ?? 2_000;
+  let response = await container.fetch(forwarded.clone());
+  for (let attempt = 1; attempt <= retries && (await isContainerUnavailable(response)); attempt++) {
+    console.log(JSON.stringify({ request: url.pathname, container: "restarting; resending", attempt }));
+    await sleep(waitMs);
+    response = await container.fetch(forwarded.clone());
+  }
+  return response;
 }
 
 /** Cron Trigger "*\/5 * * * *": which timed jobs this tick runs (was APScheduler + the reminder worker). */
