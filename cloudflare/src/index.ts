@@ -7,7 +7,9 @@
 // There is exactly one container (one Durable Object name, max_instances 1): its SQLite database is a
 // single file, continuously copied to R2 by Litestream (see ../deploy/cloudflare/entrypoint.sh).
 import { Container, getContainer } from "@cloudflare/containers";
-import { containerEnv, handleFetch, handleScheduled, type SchedulerEnv } from "./handlers";
+import {
+  containerEnv, handleFetch, handleScheduled, needsRestart, settingsFingerprint, type SchedulerEnv,
+} from "./handlers";
 
 interface Env extends SchedulerEnv {
   SCHEDULER: DurableObjectNamespace<SchedulerContainer>;
@@ -16,6 +18,8 @@ interface Env extends SchedulerEnv {
 const PORT = 8080;
 // Restore from R2 + migrations + gunicorn took 6 s locally at "basic" size; leave room for image pulls.
 const START_TIMEOUT_MS = 180_000;
+// Settings fingerprint the running container was started with (Durable Object storage).
+const STARTED_WITH = "startedWithSettings";
 
 export class SchedulerContainer extends Container<Env> {
   defaultPort = PORT;
@@ -29,7 +33,10 @@ export class SchedulerContainer extends Container<Env> {
     this.envVars = containerEnv(env);
   }
 
+  private restarting?: Promise<void>;
+
   override async fetch(request: Request): Promise<Response> {
+    await this.restartIfSettingsChanged();
     const state = await this.getState();
     if (state.status !== "healthy") {
       // The library's default wait for the port is 20 s; a cold start can take longer.
@@ -38,7 +45,37 @@ export class SchedulerContainer extends Container<Env> {
     return this.containerFetch(request, PORT);
   }
 
-  override onStart(): void {
+  /**
+   * A running container keeps the settings it started with. After a secret or var changes, stop it
+   * (SIGTERM: gunicorn finishes, Litestream makes its final copy to R2) so the next start restores
+   * the database and picks up the new settings. One restart at a time.
+   */
+  private async restartIfSettingsChanged(): Promise<void> {
+    if (this.restarting) return this.restarting;
+    const wanted = await settingsFingerprint(this.envVars ?? {});
+    const state = await this.getState();
+    const running = state.status === "running" || state.status === "healthy";
+    const startedWith = await this.ctx.storage.get<string>(STARTED_WITH);
+    if (running && startedWith === undefined) {
+      // Started before fingerprints were recorded: its settings are the current ones.
+      await this.ctx.storage.put(STARTED_WITH, wanted);
+      return;
+    }
+    if (!needsRestart(running, startedWith, wanted)) return;
+    this.restarting = (async () => {
+      console.log(JSON.stringify({ container: "restarting for new settings" }));
+      await this.stop("SIGTERM");
+      for (let i = 0; i < 240; i++) {
+        const now = await this.getState();
+        if (now.status === "stopped" || now.status === "stopped_with_code") break;
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+    })().finally(() => { this.restarting = undefined; });
+    return this.restarting;
+  }
+
+  override async onStart(): Promise<void> {
+    await this.ctx.storage.put(STARTED_WITH, await settingsFingerprint(this.envVars ?? {}));
     console.log(JSON.stringify({ container: "started" }));
   }
 

@@ -46,10 +46,17 @@ def _settings_in_child(env: dict, expr: str):
 class InternalCronTests(TestCase):
     def setUp(self):
         self.client = Client()
+        self._dir = tempfile.TemporaryDirectory()
+        self._env = patch.dict(os.environ, {"CRON_LOCK_DIR": self._dir.name})
+        self._env.start()
 
-    def post(self, task, secret=SECRET):
+    def tearDown(self):
+        self._env.stop()
+        self._dir.cleanup()
+
+    def post(self, task, secret=SECRET, wait=True):
         headers = {"HTTP_X_CRON_SECRET": secret} if secret is not None else {}
-        return self.client.post(f"/internal/cron/{task}/", **headers)
+        return self.client.post(f"/internal/cron/{task}/" + ("?wait=1" if wait else ""), **headers)
 
     def test_refuses_without_or_with_wrong_secret(self):
         with patch.dict(cron.TASKS, {"poll-invites": lambda: self.fail("must not run")}):
@@ -116,17 +123,65 @@ class InternalCronTests(TestCase):
             release.wait(5)
             return {"status": "ok"}
 
-        with tempfile.TemporaryDirectory() as lock_dir, \
-             patch.dict(os.environ, {"CRON_LOCK_DIR": lock_dir}), \
-             patch.dict(cron.TASKS, {"poll-invites": slow}):
+        with patch.dict(cron.TASKS, {"poll-invites": slow}):
             worker = threading.Thread(target=cron.run_task, args=("poll-invites",))
             worker.start()
             self.assertTrue(started.wait(5))
             response = self.post("poll-invites")
+            background = self.post("poll-invites", wait=False)
             release.set()
             worker.join(5)
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.json()["status"], "busy")
+        self.assertEqual(background.status_code, 409)
+
+    def test_default_is_start_in_background_and_answer_at_once(self):
+        started, release = threading.Event(), threading.Event()
+
+        def slow():
+            started.set()
+            release.wait(5)
+            return {"status": "ok"}
+
+        with patch.dict(cron.TASKS, {"poll-invites": slow}), patch.object(cron, "_execute", wraps=cron._execute):
+            response = self.post("poll-invites", wait=False)
+            self.assertEqual(response.status_code, 202)
+            self.assertEqual(response.json(), {"task": "poll-invites", "status": "started"})
+            self.assertTrue(started.wait(5))          # running in the background...
+            self.assertEqual(self.post("poll-invites", wait=False).status_code, 409)  # ...holding the lock
+            release.set()
+            for _ in range(50):                        # finishes and records its run
+                if cron.last_runs().get("poll-invites"):
+                    break
+                threading.Event().wait(0.1)
+        run = cron.last_runs()["poll-invites"]
+        self.assertEqual(run["status"], "ok")
+        # the lock is free again
+        with patch.dict(cron.TASKS, {"poll-invites": lambda: {"status": "ok"}}):
+            self.assertEqual(self.post("poll-invites").status_code, 200)
+
+    def test_background_failure_is_recorded_and_frees_the_lock(self):
+        done = threading.Event()
+
+        def boom():
+            done.set()
+            raise RuntimeError("Calendar down")
+
+        with patch.dict(cron.TASKS, {"poll-invites": boom}):
+            thread = cron.start_task("poll-invites")
+            thread.join(5)
+        self.assertTrue(done.is_set())
+        self.assertEqual(cron.last_runs()["poll-invites"]["status"], "error")
+        with patch.dict(cron.TASKS, {"poll-invites": lambda: {"status": "ok"}}):
+            self.assertEqual(self.post("poll-invites").status_code, 200)
+        self.assertEqual(cron.last_runs()["poll-invites"]["status"], "ok")
+
+    def test_healthz_shows_last_runs(self):
+        with patch.dict(cron.TASKS, {"shoot-reminders": lambda: {"status": "disabled"}}):
+            self.post("shoot-reminders")
+        body = Client().get("/healthz").json()
+        self.assertEqual(body["cron"]["shoot-reminders"]["status"], "ok")
+        self.assertIn("finished", body["cron"]["shoot-reminders"])
 
 
 class HealthTests(TestCase):

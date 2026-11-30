@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import {
-  CONTAINER_ENV_KEYS, containerEnv, handleFetch, handleScheduled, publicHosts, tasksFor, type Fetcher,
+  CONTAINER_ENV_KEYS, containerEnv, handleFetch, handleScheduled, needsRestart, publicHosts, settingsFingerprint,
+  tasksFor, type Fetcher,
 } from "../src/handlers";
 import { readFileSync } from "node:fs";
 
@@ -128,6 +129,27 @@ describe("container settings", () => {
     expect(missing).toEqual([]);
   });
 
+  it("fingerprints settings independent of order, and changes with any value", async () => {
+    const a = await settingsFingerprint({ SECRET_KEY: "k", REQUIRE_LOGIN: "true" });
+    expect(a).toBe(await settingsFingerprint({ REQUIRE_LOGIN: "true", SECRET_KEY: "k" }));
+    expect(a).not.toBe(await settingsFingerprint({ SECRET_KEY: "k", REQUIRE_LOGIN: "false" }));
+    expect(a).not.toBe(await settingsFingerprint({ SECRET_KEY: "k" }));
+    expect(a).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("restarts only a running container whose settings changed", () => {
+    expect(needsRestart(true, "old", "new")).toBe(true);
+    expect(needsRestart(true, "same", "same")).toBe(false);
+    expect(needsRestart(false, "old", "new")).toBe(false);   // a stopped one just starts with the new settings
+    expect(needsRestart(true, undefined, "new")).toBe(false); // unknown: recorded as current instead
+  });
+
+  it("does not restart for Worker-only settings like CRON_ENABLED", async () => {
+    const before = await settingsFingerprint(containerEnv({ SECRET_KEY: "k", CRON_ENABLED: "false" }));
+    const after = await settingsFingerprint(containerEnv({ SECRET_KEY: "k", CRON_ENABLED: "true" }));
+    expect(after).toBe(before);
+  });
+
   it("splits PUBLIC_HOSTS", () => {
     expect(publicHosts({ PUBLIC_HOSTS: " a.com , b.dev ,," })).toEqual(["a.com", "b.dev"]);
     expect(publicHosts({})).toEqual([]);
@@ -144,8 +166,9 @@ describe("wrangler.jsonc", () => {
     expect(config.containers[0].class_name).toBe("SchedulerContainer");
   });
 
-  it("ships with the timed jobs switched off", () => {
-    expect(config.vars.CRON_ENABLED).toBe("false");
+  it("runs the timed jobs every 5 minutes, behind an explicit switch", () => {
+    // "true" since the 2026-11-30 cutover; set "false" to stop them (e.g. when rolling back to Railway).
+    expect(["true", "false"]).toContain(config.vars.CRON_ENABLED);
     expect(config.triggers.crons).toEqual(["*/5 * * * *"]);
   });
 

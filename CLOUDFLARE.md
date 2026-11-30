@@ -1,7 +1,16 @@
 # Running the scheduler on Cloudflare (moving off Railway)
 
-Status: **ready, not deployed.** Nothing on Railway, Cloudflare, Pipedrive or the video site has changed.
-Branch `feat/cloudflare-migration`. Railway keeps running this app exactly as before until the cutover below.
+Status: **live on Cloudflare since 2026-11-30 15:09 ET** (branch `feat/cloudflare-migration`, deployed from it).
+Railway's app is paused (`railway down`); the Railway project and its Postgres are kept, unchanged, for a
+rollback (below) until the Cloudflare version has run for a while.
+
+| Live piece | Where |
+|---|---|
+| Scheduler | https://scheduler.puckpromedia.com (Worker `puckpro-scheduler`, Jack's account) |
+| Database copy | R2 bucket `puckpro-scheduler-db`, path `scheduler/db.sqlite3` (`trial/` = a pre-cutover test copy) |
+| Video site feed | `puckpro-films` secret `SCHEDULER_FEED_URL` → `https://scheduler.puckpromedia.com/api/footage/shoots/` |
+| Pipedrive | webhooks #1385023–#1385025 (create/change/delete activity), Basic auth = `PIPEDRIVE_WEBHOOK_SECRET` |
+| Weekly opportunities upload | `RAILWAY_SYNC_URL` in `~/.config/game-opportunities/env` on the ThinkPad |
 
 ## How it works
 
@@ -137,6 +146,13 @@ Pick a quiet time (no one booking, no invite expiring in the next half hour).
 - **Deploys** restart the container: about 6 s offline while it restores from R2. Requests during that wait;
   they don't fail.
 - **Only one container, ever** (`max_instances: 1`): the database is a single file. Don't raise it.
+- **Changing a setting or secret** restarts the container on the next request (about 10 s): a running container
+  keeps the settings it started with, so the Worker compares a fingerprint of them and restarts it cleanly
+  (final copy to R2, then restore). Worker-only settings (`CRON_ENABLED`) don't restart it.
+- `/healthz` shows which database copy the container restored from (`"replica": "scheduler/db.sqlite3"`).
+- The database copy uses the account's existing R2 key (the one the video site's uploads use). A key limited to
+  the `puckpro-scheduler-db` bucket would be tidier: create one (R2 → Manage API tokens) and replace the two
+  `LITESTREAM_*` secrets.
 
 ## Files
 

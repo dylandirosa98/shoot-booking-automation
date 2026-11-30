@@ -156,12 +156,15 @@ check "footage feed (what video.puckpromedia.com reads) returns all $SHOOTS_IN_F
 
 step "Timed jobs (what the Worker's cron calls)"
 check "refuses without the cron secret"  sh -c "docker exec $APP python /app/deploy/cloudflare/probe.py post /internal/cron/poll-invites/ --host=$HOSTNAME_PUBLIC | grep -q '^403 '"
-check "shoot-reminders tick (off by default)" sh -c "docker exec $APP python /app/deploy/cloudflare/probe.py post /internal/cron/shoot-reminders/ $CRON_SECRET --host=$HOSTNAME_PUBLIC | grep -q '^200 .*disabled'"
-poll=$(probe post /internal/cron/poll-invites/ "$CRON_SECRET")
+check "shoot-reminders tick (off by default)" sh -c "docker exec $APP python /app/deploy/cloudflare/probe.py post /internal/cron/shoot-reminders/?wait=1 $CRON_SECRET --host=$HOSTNAME_PUBLIC | grep -q '^200 .*disabled'"
+poll=$(probe post "/internal/cron/poll-invites/?wait=1" "$CRON_SECRET")
 case "$poll" in
   200*) ok "poll-invites tick ran: ${poll%% \{*}ms" ;;
   *)    bad "poll-invites tick: $poll" ;;
 esac
+check "the cron's normal call starts the job in the background (202)" sh -c "docker exec $APP python /app/deploy/cloudflare/probe.py post /internal/cron/shoot-reminders/ $CRON_SECRET --host=$HOSTNAME_PUBLIC | grep -q '^202 '"
+sleep 2
+check "/healthz reports the last runs" sh -c "docker exec $APP python /app/deploy/cloudflare/probe.py get /healthz | grep -q '\"poll-invites\": {\"status\": \"ok\"'"
 
 # ---------------------------------------------------------------------------
 step "Durability: a change survives a normal stop (deploys, sleep, host maintenance)"

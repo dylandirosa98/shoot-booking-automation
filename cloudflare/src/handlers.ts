@@ -57,6 +57,22 @@ export function containerEnv(env: SchedulerEnv): Record<string, string> {
   return out;
 }
 
+/**
+ * A fingerprint of the container's settings. A running container keeps the settings it started with,
+ * and a Worker deploy that doesn't change the image doesn't restart it: comparing fingerprints is how
+ * the Worker knows a changed secret/var needs a restart (src/index.ts).
+ */
+export async function settingsFingerprint(settings: Record<string, string>): Promise<string> {
+  const sorted = Object.keys(settings).sort().map((key) => [key, settings[key]]);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(sorted)));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Restart only a running container whose recorded settings differ (unknown = assume current). */
+export function needsRestart(running: boolean, startedWith: string | undefined, wanted: string): boolean {
+  return running && startedWith !== undefined && startedWith !== wanted;
+}
+
 export function publicHosts(env: SchedulerEnv): string[] {
   return String(env.PUBLIC_HOSTS ?? "").split(",").map((h) => h.trim()).filter(Boolean);
 }

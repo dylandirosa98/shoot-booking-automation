@@ -35,7 +35,7 @@
 
   "vars": {
     "PUBLIC_HOSTS": "scheduler.puckpromedia.com,puckpro-scheduler.puckpromedia.workers.dev",
-    "CRON_ENABLED": "false",
+    "CRON_ENABLED": "true",
     "REQUIRE_LOGIN": "true",
     "DEBUG": "False",
     "WEB_CONCURRENCY": "2",

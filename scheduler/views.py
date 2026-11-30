@@ -1190,15 +1190,23 @@ def healthz(request):
     except Exception:  # noqa: BLE001
         logger.exception("healthz: database check failed")
         return JsonResponse({"ok": False}, status=503)
-    return JsonResponse({"ok": True, "jobs": settings.SCHEDULER_JOBS})
+    # Which database copy this container restored from (Cloudflare), so a deploy can be checked, and
+    # when each timed job last finished here (status and timing only).
+    import os
+    from .cron import last_runs
+    return JsonResponse({"ok": True, "jobs": settings.SCHEDULER_JOBS,
+                         "replica": os.getenv("LITESTREAM_PATH", ""), "cron": last_runs()})
 
 
 @login_not_required
 @csrf_exempt
 @require_POST
 def internal_cron(request, task):
-    """One tick of a timed job, called by the Worker's Cron Triggers (see scheduler/cron.py)."""
-    from .cron import TASKS, TaskBusy, run_task
+    """One tick of a timed job, called by the Worker's Cron Triggers (see scheduler/cron.py).
+
+    Starts it in the background and answers 202; with ?wait=1 runs it and answers with the result.
+    """
+    from .cron import TASKS, TaskBusy, run_task, start_task
 
     expected = settings.CRON_SECRET
     provided = request.headers.get("X-Cron-Secret", "")
@@ -1207,7 +1215,10 @@ def internal_cron(request, task):
     if task not in TASKS:
         return JsonResponse({"error": "unknown task"}, status=404)
     try:
-        return JsonResponse(run_task(task))
+        if request.GET.get("wait") == "1":
+            return JsonResponse(run_task(task))
+        start_task(task)
+        return JsonResponse({"task": task, "status": "started"}, status=202)
     except TaskBusy:
         return JsonResponse({"task": task, "status": "busy"}, status=409)
     except Exception as exc:  # noqa: BLE001

@@ -5,17 +5,23 @@ On Cloudflare there is no always-on process to host APScheduler, so the Worker's
 POST /internal/cron/<task>/ with the X-Cron-Secret header. Each task is one bounded tick of work that
 already exists in the app; nothing here decides anything new.
 
-Only one run of a task happens at a time (a file lock shared by every gunicorn worker in the
-container): a tick that arrives while the previous one is still running is skipped, not queued.
+Each call starts the work in the background and answers at once (?wait=1 waits for it instead):
+the invite poll makes one Google Calendar call per open invite and can take minutes, longer than a
+frequent Cron Trigger may wait. Only one run of a task happens at a time (a file lock shared by every
+gunicorn worker in the container): a tick that arrives while the previous one still runs is skipped.
+The last run of each task is shown by /healthz.
 """
 from __future__ import annotations
 
 import fcntl
+import json
 import logging
 import os
 import tempfile
+import threading
 import time
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from typing import Callable
 
 logger = logging.getLogger(__name__)
@@ -53,27 +59,103 @@ class TaskBusy(Exception):
     pass
 
 
+def _state_dir() -> str:
+    return os.getenv("CRON_LOCK_DIR") or tempfile.gettempdir()
+
+
+def _try_lock(task: str):
+    """Take the task's lock without waiting; returns the open handle, or raises TaskBusy."""
+    handle = open(os.path.join(_state_dir(), f"scheduler-cron-{task}.lock"), "w")
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        raise TaskBusy(task) from None
+    return handle
+
+
+def _unlock(handle) -> None:
+    fcntl.flock(handle, fcntl.LOCK_UN)
+    handle.close()
+
+
 @contextmanager
 def _task_lock(task: str):
-    lock_dir = os.getenv("CRON_LOCK_DIR") or tempfile.gettempdir()
-    path = os.path.join(lock_dir, f"scheduler-cron-{task}.lock")
-    with open(path, "w") as handle:
+    handle = _try_lock(task)
+    try:
+        yield
+    finally:
+        _unlock(handle)
+
+
+# --- last run of each task, for /healthz (one small JSON file shared by every gunicorn worker) ---
+
+def _status_path() -> str:
+    return os.path.join(_state_dir(), "scheduler-cron-status.json")
+
+
+def _record(task: str, status: str, seconds: float) -> None:
+    path = _status_path()
+    with open(path + ".lock", "w") as guard:
+        fcntl.flock(guard, fcntl.LOCK_EX)
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise TaskBusy(task) from None
-        try:
-            yield
-        finally:
-            fcntl.flock(handle, fcntl.LOCK_UN)
+            with open(path) as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            data = {}
+        data[task] = {"status": status, "seconds": round(seconds, 1),
+                      "finished": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        tmp = path + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(data, f)
+        os.replace(tmp, path)
+
+
+def last_runs() -> dict:
+    """{task: {"status": "ok"|"error", "seconds": n, "finished": iso}} since this container started."""
+    try:
+        with open(_status_path()) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _execute(task: str) -> dict:
+    started = time.monotonic()
+    try:
+        result = TASKS[task]()
+    except Exception:
+        _record(task, "error", time.monotonic() - started)
+        raise
+    seconds = time.monotonic() - started
+    _record(task, "ok", seconds)
+    logger.info("cron %s finished in %.3fs: %s", task, seconds, (result or {}).get("status"))
+    return {"task": task, "seconds": round(seconds, 3), "result": result}
 
 
 def run_task(task: str) -> dict:
-    """Run one tick of `task`. Raises KeyError (unknown task) or TaskBusy (already running)."""
-    func = TASKS[task]
-    started = time.monotonic()
+    """Run one tick of `task` and wait for it. Raises KeyError (unknown task) or TaskBusy (already running)."""
+    TASKS[task]  # unknown task -> KeyError before taking a lock
     with _task_lock(task):
-        result = func()
-    seconds = round(time.monotonic() - started, 3)
-    logger.info("cron %s finished in %.3fs: %s", task, seconds, (result or {}).get("status"))
-    return {"task": task, "seconds": seconds, "result": result}
+        return _execute(task)
+
+
+def start_task(task: str) -> threading.Thread:
+    """Start one tick of `task` in the background and return at once (the Worker's cron can't wait
+    minutes for a Google Calendar round per invite). Raises KeyError or TaskBusy like run_task."""
+    TASKS[task]
+    handle = _try_lock(task)
+
+    def work():
+        from django.db import connections
+        try:
+            _execute(task)
+        except Exception:  # noqa: BLE001
+            logger.exception("cron %s failed", task)
+        finally:
+            connections.close_all()
+            _unlock(handle)
+
+    thread = threading.Thread(target=work, name=f"cron-{task}", daemon=True)
+    thread.start()
+    return thread

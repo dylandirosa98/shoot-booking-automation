@@ -3,7 +3,7 @@
 Every request carries the headers the Cloudflare Worker adds (Host = the public name,
 X-Forwarded-Proto: https), so this exercises the same CSRF / secure-cookie path as production.
 
-    python probe.py get <path> [bearer]            -> prints "<status> <ms> <location or first 200 bytes>"
+    python probe.py get <path> [bearer]            -> prints "<status> <ms> <location or first 1000 bytes>"
     python probe.py post <path> [cron-secret]
     python probe.py login <username> <password>    -> signs in through /admin/login/, then loads "/"
 """
@@ -29,7 +29,7 @@ def request(method, path, headers=None, body=None):
 
 
 def show(resp, data, ms):
-    tail = resp.getheader("Location") or data[:200].decode("utf-8", "replace").replace("\n", " ")
+    tail = resp.getheader("Location") or data[:1000].decode("utf-8", "replace").replace("\n", " ")
     print(resp.status, ms, tail)
 
 
