@@ -73,6 +73,18 @@ export function needsRestart(running: boolean, startedWith: string | undefined, 
   return running && startedWith !== undefined && startedWith !== wanted;
 }
 
+/**
+ * True for the Containers library's own "container is starting/stopping" answers (not the app's errors).
+ * During a deploy or host maintenance the old container stops before the new one is up; for those
+ * few seconds the library answers 500 at once instead of waiting.
+ */
+export async function isContainerUnavailable(response: Response): Promise<boolean> {
+  if (response.status !== 500 && response.status !== 503) return false;
+  if ((response.headers.get("content-type") ?? "").includes("text/html")) return false;  // Django's own error page
+  const text = await response.clone().text();
+  return /^(Error proxying request to container|Failed to start container|There is no Container instance)/.test(text);
+}
+
 export function publicHosts(env: SchedulerEnv): string[] {
   return String(env.PUBLIC_HOSTS ?? "").split(",").map((h) => h.trim()).filter(Boolean);
 }

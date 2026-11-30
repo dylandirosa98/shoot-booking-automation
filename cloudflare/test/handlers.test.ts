@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import {
-  CONTAINER_ENV_KEYS, containerEnv, handleFetch, handleScheduled, needsRestart, publicHosts, settingsFingerprint,
+  CONTAINER_ENV_KEYS, containerEnv, handleFetch, handleScheduled, isContainerUnavailable, needsRestart, publicHosts,
+  settingsFingerprint,
   tasksFor, type Fetcher,
 } from "../src/handlers";
 import { readFileSync } from "node:fs";
@@ -148,6 +149,22 @@ describe("container settings", () => {
     const before = await settingsFingerprint(containerEnv({ SECRET_KEY: "k", CRON_ENABLED: "false" }));
     const after = await settingsFingerprint(containerEnv({ SECRET_KEY: "k", CRON_ENABLED: "true" }));
     expect(after).toBe(before);
+  });
+
+  it("tells a restarting container apart from the app's own errors", async () => {
+    const lib = (text: string, status = 500) => new Response(text, { status });
+    expect(await isContainerUnavailable(lib("Error proxying request to container: The container is not running, consider calling start()"))).toBe(true);
+    expect(await isContainerUnavailable(lib("Error proxying request to container: The container just exited"))).toBe(true);
+    expect(await isContainerUnavailable(lib("Failed to start container: timeout"))).toBe(true);
+    expect(await isContainerUnavailable(lib("There is no Container instance available at this time.", 503))).toBe(true);
+    // the app's errors pass through untouched
+    expect(await isContainerUnavailable(new Response("<h1>Server Error (500)</h1>", { status: 500, headers: { "content-type": "text/html" } }))).toBe(false);
+    expect(await isContainerUnavailable(new Response('{"task":"poll-invites","status":"error"}', { status: 500, headers: { "content-type": "application/json" } }))).toBe(false);
+    expect(await isContainerUnavailable(lib("Error proxying request to container", 200))).toBe(false);
+    // and the response can still be read afterwards
+    const r = lib("Error proxying request to container: x");
+    await isContainerUnavailable(r);
+    expect(await r.text()).toContain("Error proxying");
   });
 
   it("splits PUBLIC_HOSTS", () => {

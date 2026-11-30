@@ -8,7 +8,7 @@
 // single file, continuously copied to R2 by Litestream (see ../deploy/cloudflare/entrypoint.sh).
 import { Container, getContainer } from "@cloudflare/containers";
 import {
-  containerEnv, handleFetch, handleScheduled, needsRestart, settingsFingerprint, type SchedulerEnv,
+  containerEnv, handleFetch, handleScheduled, isContainerUnavailable, needsRestart, settingsFingerprint, type SchedulerEnv,
 } from "./handlers";
 
 interface Env extends SchedulerEnv {
@@ -20,6 +20,8 @@ const PORT = 8080;
 const START_TIMEOUT_MS = 180_000;
 // Settings fingerprint the running container was started with (Durable Object storage).
 const STARTED_WITH = "startedWithSettings";
+// Resends while a restarting container comes back (2 s apart, plus each start wait).
+const RETRIES = 15;
 
 export class SchedulerContainer extends Container<Env> {
   defaultPort = PORT;
@@ -37,22 +39,23 @@ export class SchedulerContainer extends Container<Env> {
 
   override async fetch(request: Request): Promise<Response> {
     await this.restartIfSettingsChanged();
-    // Kept for one retry: during a deploy or host maintenance the container can stop between the
-    // check below and the request reaching it; the library then answers 500 "container is not running".
-    const retry = request.clone();
+    // During a deploy or host maintenance the old container stops a few seconds before the new one
+    // is up, and the library answers 500 "container is not running" at once. Wait and resend instead
+    // (about 20 s at most), so visitors and webhooks see a slow answer rather than an error.
+    const original = request.clone();
     await this.ensureStarted();
-    const response = await this.containerFetch(request, PORT);
-    if (response.status === 500 && !(await this.isRunning())) {
-      console.log(JSON.stringify({ container: "stopped mid-request; starting it and retrying once" }));
-      await this.ensureStarted();
-      return this.containerFetch(retry, PORT);
+    let response = await this.containerFetch(request, PORT);
+    for (let attempt = 1; attempt <= RETRIES && (await isContainerUnavailable(response)); attempt++) {
+      console.log(JSON.stringify({ container: "unavailable mid-request; waiting to resend", attempt }));
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+      try {
+        await this.ensureStarted();
+      } catch (error) {
+        console.log(JSON.stringify({ container: "not up yet", error: String(error) }));
+      }
+      response = await this.containerFetch(original.clone(), PORT);
     }
     return response;
-  }
-
-  private async isRunning(): Promise<boolean> {
-    const state = await this.getState();
-    return state.status === "running" || state.status === "healthy";
   }
 
   private async ensureStarted(): Promise<void> {

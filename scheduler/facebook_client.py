@@ -20,11 +20,14 @@ class FacebookLeadFetchError(RuntimeError):
 
 
 def verify_signature(raw_body: bytes, header: str | None) -> bool:
-    """Validate X-Hub-Signature-256. If no app secret is configured, allow (dev)."""
+    """Validate X-Hub-Signature-256. Without an app secret, refuse (only local DEBUG skips the check)."""
     secret = (settings.FACEBOOK_APP_SECRET or "").encode("utf-8")
     if not secret:
-        logger.warning("FACEBOOK_APP_SECRET is empty; skipping webhook signature check")
-        return True
+        if settings.DEBUG:
+            logger.warning("FACEBOOK_APP_SECRET is empty; skipping webhook signature check (DEBUG)")
+            return True
+        logger.warning("FACEBOOK_APP_SECRET is empty; refusing the webhook (set it to receive Facebook leads)")
+        return False
     if not header:
         return False
     sent = header.split("=", 1)[1] if header.startswith("sha256=") else header

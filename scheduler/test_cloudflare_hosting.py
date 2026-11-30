@@ -408,3 +408,15 @@ class ShootsListSpeedTests(TestCase):
         self.assertEqual(rows["502"].current_invitee.videographer.name, "V1")   # even: only rank 0 was sent
         self.assertEqual([i.videographer.name for i in rows["501"].prior_invitees], ["V1"])
         self.assertContains(response, "V0")  # confirmed videographer shown
+
+
+class FacebookWebhookTests(TestCase):
+    @override_settings(FACEBOOK_APP_SECRET="", DEBUG=False)
+    def test_unsigned_posts_are_refused_when_no_app_secret_is_set(self):
+        self.assertEqual(Client().post("/webhook/facebook/", data="{}", content_type="application/json").status_code, 403)
+
+    @override_settings(FACEBOOK_APP_SECRET="fb-secret")
+    def test_wrong_signature_is_refused(self):
+        response = Client().post("/webhook/facebook/", data="{}", content_type="application/json",
+                                 HTTP_X_HUB_SIGNATURE_256="sha256=" + "0" * 64)
+        self.assertEqual(response.status_code, 403)
