@@ -702,6 +702,72 @@ class VideographerEscalationTests(TestCase):
         self.assertIn("Calendar credentials rejected", second_invite.calendar_error)
         self.assertIsNotNone(second_invite.calendar_last_attempt_at)
 
+    def _started_shoot(self, *, hours_ago=10):
+        shoot, first_invite, second_invite = self._shoot_with_invites()
+        shoot.shoot_datetime = timezone.now() - timedelta(hours=hours_ago)
+        shoot.save(update_fields=["shoot_datetime"])
+        return shoot, first_invite, second_invite
+
+    class _StatusCalendar:
+        def __init__(self, status):
+            self.status = status
+            self.cancelled = []
+
+        def get_attendee_status(self, event_id, attendee_email):
+            return self.status
+
+        def cancel_event(self, event_id):
+            self.cancelled.append(event_id)
+
+        def replace_event_attendee(self, **kwargs):
+            raise AssertionError("A shoot that already started must not be offered to someone else")
+
+    def test_poll_confirms_invite_accepted_after_shoot_started(self):
+        shoot, first_invite, second_invite = self._started_shoot()
+        fake_calendar = self._StatusCalendar("accepted")
+        with patch("scheduler.orchestrator.get_client", return_value=fake_calendar):
+            with patch("scheduler.jobs.schedule_escalation_check"):
+                poll_all_pending_invites()
+
+        shoot.refresh_from_db()
+        first_invite.refresh_from_db()
+        self.assertEqual(first_invite.status, "accepted")
+        self.assertEqual(shoot.status, "confirmed")
+        self.assertEqual(shoot.confirmed_videographer_id, first_invite.videographer_id)
+
+    def test_poll_ignores_decline_after_shoot_started(self):
+        shoot, first_invite, second_invite = self._started_shoot()
+        fake_calendar = self._StatusCalendar("declined")
+        with patch("scheduler.orchestrator.get_client", return_value=fake_calendar):
+            with patch("scheduler.jobs.schedule_escalation_check"):
+                poll_all_pending_invites()
+
+        shoot.refresh_from_db()
+        first_invite.refresh_from_db()
+        second_invite.refresh_from_db()
+        self.assertEqual(first_invite.status, "pending")
+        self.assertEqual(second_invite.google_event_id, "")
+        self.assertEqual(shoot.status, "pending")
+
+    def test_poll_leaves_old_or_already_assigned_started_shoots_alone(self):
+        shoot, first_invite, second_invite = self._started_shoot(hours_ago=24 * 4)
+        fake_calendar = self._StatusCalendar("accepted")
+        with patch("scheduler.orchestrator.get_client", return_value=fake_calendar):
+            poll_all_pending_invites()
+        first_invite.refresh_from_db()
+        self.assertEqual(first_invite.status, "pending")
+
+        shoot.shoot_datetime = timezone.now() - timedelta(hours=2)
+        shoot.status = "confirmed"
+        shoot.confirmed_videographer = second_invite.videographer
+        shoot.save(update_fields=["shoot_datetime", "status", "confirmed_videographer"])
+        with patch("scheduler.orchestrator.get_client", return_value=fake_calendar):
+            poll_all_pending_invites()
+        shoot.refresh_from_db()
+        first_invite.refresh_from_db()
+        self.assertEqual(first_invite.status, "pending")
+        self.assertEqual(shoot.confirmed_videographer_id, second_invite.videographer_id)
+
     def test_poll_retries_one_unsent_calendar_invite(self):
         shoot, first_invite, second_invite = self._shoot_with_invites()
         first_invite.google_event_id = ""

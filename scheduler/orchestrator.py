@@ -483,8 +483,6 @@ def poll_all_pending_invites() -> None:
                        shoot__shoot_datetime__gte=now)
                .exclude(google_event_id="")
                .select_related("shoot", "videographer"))
-    if not invites.exists():
-        return
 
     cal = get_client()
     for invite in invites:
@@ -516,6 +514,43 @@ def poll_all_pending_invites() -> None:
             else:
                 # Retry a transient Drive error without sending a duplicate share.
                 _ensure_drive_folder_shared(invite)
+
+    _record_late_acceptances(cal, now)
+
+
+# How long after a shoot starts we still look for a "yes" on its invite. Videographers
+# sometimes accept on the day (or after filming), and they need the shoot confirmed to upload.
+LATE_ACCEPT_WINDOW = timedelta(days=3)
+
+
+def _record_late_acceptances(cal, now) -> None:
+    """Confirm shoots that already started whose invite was accepted after the start time.
+
+    Only an acceptance counts here: a decline or no answer after the start changes nothing,
+    and nobody new is invited. A shoot someone was already put on is left alone.
+    """
+    late = (Invite.objects
+            .filter(status="pending",
+                    shoot__shoot_datetime__lt=now,
+                    shoot__shoot_datetime__gte=now - LATE_ACCEPT_WINDOW,
+                    shoot__status__in=["pending", "failed"],
+                    shoot__confirmed_videographer__isnull=True)
+            .exclude(google_event_id="")
+            .select_related("shoot", "videographer")
+            .order_by("shoot_id", "rank"))
+    confirmed: set[int] = set()
+    for invite in late:
+        if invite.shoot_id in confirmed:
+            continue
+        try:
+            status = cal.get_attendee_status(invite.google_event_id, invite.videographer.email)
+        except Exception as e:
+            logger.exception("poll: failed to read late status for invite %s: %s", invite.id, e)
+            continue
+        if status == "accepted":
+            logger.info("poll: invite %s ACCEPTED by %s after the shoot started", invite.id, invite.videographer.email)
+            _mark_accepted(invite)
+            confirmed.add(invite.shoot_id)
 
 
 def _notify_deadline(invite: Invite) -> None:
