@@ -1,0 +1,22 @@
+{
+  "name": "puckpro-scheduler-cloudflare",
+  "private": true,
+  "description": "Runs the videographer scheduler (Django) on Cloudflare: a Worker in front of one container, plus Cron Triggers for its timed jobs.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "tsc --noEmit && vitest run && wrangler deploy --dry-run --outdir .wrangler/dry-run"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "0.3.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "typescript": "^5.7.3",
+    "vitest": "^3.2.4",
+    "wrangler": "^4.169.1"
+  }
+}

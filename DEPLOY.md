@@ -1,5 +1,8 @@
 # Deployment & Setup Guide
 
+> **Moving to Cloudflare:** the app can also run on Cloudflare Containers instead of Railway (same code,
+> SQLite + R2 instead of Postgres, Cloudflare Cron instead of APScheduler). See [CLOUDFLARE.md](CLOUDFLARE.md).
+
 This doc grows as we build. It captures **everything** you need to:
 1. Run the app locally
 2. Deploy it to Railway

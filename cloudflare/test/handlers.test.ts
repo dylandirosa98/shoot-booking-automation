@@ -1,0 +1,165 @@
+import { describe, expect, it, vi, afterEach } from "vitest";
+import {
+  CONTAINER_ENV_KEYS, containerEnv, handleFetch, handleScheduled, publicHosts, tasksFor, type Fetcher,
+} from "../src/handlers";
+import { readFileSync } from "node:fs";
+
+/** Records what the Worker sends to the container and answers with `respond`. */
+function fakeContainer(respond: (req: Request) => Response = () => new Response("{}", { status: 200 })) {
+  const seen: Request[] = [];
+  const container: Fetcher = { fetch: async (req) => { seen.push(req); return respond(req); } };
+  return { container, seen };
+}
+
+const at = (iso: string) => new Date(iso).getTime();
+const here = (relative: string) => decodeURIComponent(new URL(relative, import.meta.url).pathname);
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("visitor requests", () => {
+  it("reach the container with the HTTPS proxy headers Django trusts", async () => {
+    const { container, seen } = fakeContainer();
+    await handleFetch(new Request("https://scheduler.puckpromedia.com/shoots/12/?x=1", {
+      method: "POST", body: "a=1", headers: { "Content-Type": "application/x-www-form-urlencoded", Cookie: "sessionid=abc" },
+    }), container);
+    expect(seen).toHaveLength(1);
+    const req = seen[0];
+    expect(req.url).toBe("https://scheduler.puckpromedia.com/shoots/12/?x=1");
+    expect(req.method).toBe("POST");
+    expect(await req.text()).toBe("a=1");
+    expect(req.headers.get("X-Forwarded-Proto")).toBe("https");
+    expect(req.headers.get("X-Forwarded-Host")).toBe("scheduler.puckpromedia.com");
+    expect(req.headers.get("Cookie")).toBe("sessionid=abc");
+  });
+
+  it("cannot reach the timed-job endpoints or smuggle the cron secret", async () => {
+    const { container, seen } = fakeContainer();
+    const blocked = await handleFetch(new Request("https://scheduler.puckpromedia.com/internal/cron/poll-invites/", { method: "POST" }), container);
+    expect(blocked.status).toBe(404);
+    expect(seen).toHaveLength(0);
+
+    await handleFetch(new Request("https://scheduler.puckpromedia.com/webhook/pipedrive/", {
+      method: "POST", headers: { "X-Cron-Secret": "guess", "X-Forwarded-Proto": "http" },
+    }), container);
+    expect(seen[0].headers.get("X-Cron-Secret")).toBeNull();
+    expect(seen[0].headers.get("X-Forwarded-Proto")).toBe("https");
+  });
+
+  it("pass the container's answer through unchanged", async () => {
+    const { container } = fakeContainer(() => new Response("redirect", { status: 302, headers: { Location: "/admin/login/?next=/" } }));
+    const res = await handleFetch(new Request("https://scheduler.puckpromedia.com/"), container);
+    expect(res.status).toBe(302);
+    expect(res.headers.get("Location")).toBe("/admin/login/?next=/");
+  });
+});
+
+describe("timed jobs", () => {
+  const env = { CRON_ENABLED: "true", CRON_SECRET: "s3cret", PUBLIC_HOSTS: "scheduler.puckpromedia.com, x.workers.dev" };
+
+  it("run the invite poll and reminders every 5 minutes, reconciliation every 15", () => {
+    expect(tasksFor(at("2026-12-01T14:05:00Z"))).toEqual(["poll-invites", "shoot-reminders"]);
+    expect(tasksFor(at("2026-12-01T14:15:00Z"))).toEqual(["poll-invites", "shoot-reminders", "reconcile-reminders"]);
+    expect(tasksFor(at("2026-12-01T14:00:00Z"))).toContain("reconcile-reminders");
+  });
+
+  it("do nothing until CRON_ENABLED is true (Railway still running)", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { container, seen } = fakeContainer();
+    expect(await handleScheduled(at("2026-12-01T14:05:00Z"), { ...env, CRON_ENABLED: "false" }, container)).toEqual([]);
+    expect(await handleScheduled(at("2026-12-01T14:05:00Z"), { ...env, CRON_ENABLED: undefined }, container)).toEqual([]);
+    expect(seen).toHaveLength(0);
+  });
+
+  it("call each task in the container with the secret, on the public host", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { container, seen } = fakeContainer();
+    const runs = await handleScheduled(at("2026-12-01T14:30:00Z"), env, container);
+    expect(runs.map((r) => r.task)).toEqual(["poll-invites", "shoot-reminders", "reconcile-reminders"]);
+    expect(seen.map((r) => r.url)).toEqual([
+      "https://scheduler.puckpromedia.com/internal/cron/poll-invites/",
+      "https://scheduler.puckpromedia.com/internal/cron/shoot-reminders/",
+      "https://scheduler.puckpromedia.com/internal/cron/reconcile-reminders/",
+    ]);
+    for (const req of seen) {
+      expect(req.method).toBe("POST");
+      expect(req.headers.get("X-Cron-Secret")).toBe("s3cret");
+      expect(req.headers.get("X-Forwarded-Proto")).toBe("https");
+    }
+  });
+
+  it("report a failed task as a failed run, after trying the others", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { container, seen } = fakeContainer((req) =>
+      new Response("{}", { status: req.url.includes("poll-invites") ? 500 : 200 }));
+    await expect(handleScheduled(at("2026-12-01T14:05:00Z"), env, container)).rejects.toThrow("poll-invites (HTTP 500)");
+    expect(seen).toHaveLength(2);
+  });
+
+  it("treat 'previous tick still running' as fine", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { container } = fakeContainer(() => new Response('{"status":"busy"}', { status: 409 }));
+    const runs = await handleScheduled(at("2026-12-01T14:05:00Z"), env, container);
+    expect(runs.every((r) => r.status === 409)).toBe(true);
+  });
+
+  it("refuse to run half-configured", async () => {
+    const { container } = fakeContainer();
+    await expect(handleScheduled(0, { CRON_ENABLED: "true", PUBLIC_HOSTS: "a.example" }, container)).rejects.toThrow("CRON_SECRET");
+    await expect(handleScheduled(0, { CRON_ENABLED: "true", CRON_SECRET: "x" }, container)).rejects.toThrow("PUBLIC_HOSTS");
+  });
+});
+
+describe("container settings", () => {
+  it("copies only known settings, and fixes the two Cloudflare ones", () => {
+    const env = containerEnv({
+      SECRET_KEY: "k", GOOGLE_OAUTH_REFRESH_TOKEN: "t", EMPTY: "", CLOUDFLARE_API_TOKEN: "never", SCHEDULER: {},
+      SCHEDULER_JOBS: "in-process", BEHIND_HTTPS_PROXY: "false", NOTIFY_EMAIL: "",
+    });
+    expect(env).toEqual({ SECRET_KEY: "k", GOOGLE_OAUTH_REFRESH_TOKEN: "t", SCHEDULER_JOBS: "external", BEHIND_HTTPS_PROXY: "true" });
+  });
+
+  it("covers every setting the Django app reads", () => {
+    // Settings read with os.getenv in config/settings.py that the container needs (everything except
+    // build/local-only ones). Keeps this list honest when someone adds a setting on the Django side.
+    const settings = readFileSync(here("../../config/settings.py"), "utf8");
+    const read = [...settings.matchAll(/os\.getenv\("([A-Z0-9_]+)"/g)].map((m) => m[1]);
+    const notForTheContainer = new Set(["DATABASE_URL", "RAILWAY_PUBLIC_DOMAIN", "SCHEDULER_JOBS", "BEHIND_HTTPS_PROXY"]);
+    const missing = read.filter((k) => !notForTheContainer.has(k) && !(CONTAINER_ENV_KEYS as readonly string[]).includes(k));
+    expect(missing).toEqual([]);
+  });
+
+  it("splits PUBLIC_HOSTS", () => {
+    expect(publicHosts({ PUBLIC_HOSTS: " a.com , b.dev ,," })).toEqual(["a.com", "b.dev"]);
+    expect(publicHosts({})).toEqual([]);
+  });
+});
+
+describe("wrangler.jsonc", () => {
+  const raw = readFileSync(here("../wrangler.jsonc"), "utf8");
+  const config = JSON.parse(raw.replace(/^\s*\/\/.*$/gm, "").replace(/,\s*([}\]])/g, "$1"));
+
+  it("runs exactly one container", () => {
+    expect(config.containers).toHaveLength(1);
+    expect(config.containers[0].max_instances).toBe(1);
+    expect(config.containers[0].class_name).toBe("SchedulerContainer");
+  });
+
+  it("ships with the timed jobs switched off", () => {
+    expect(config.vars.CRON_ENABLED).toBe("false");
+    expect(config.triggers.crons).toEqual(["*/5 * * * *"]);
+  });
+
+  it("requires a login for the dashboard", () => {
+    expect(config.vars.REQUIRE_LOGIN).toBe("true");
+  });
+
+  it("serves every public host it routes", () => {
+    const hosts = config.vars.PUBLIC_HOSTS.split(",");
+    for (const route of config.routes) expect(hosts).toContain(route.pattern);
+    expect(hosts).toContain(`${config.name}.puckpromedia.workers.dev`);
+  });
+
+  it("keeps secrets out of plain vars", () => {
+    for (const key of Object.keys(config.vars)) expect(key).not.toMatch(/SECRET|TOKEN|PASSWORD|ACCESS_KEY/);
+  });
+});

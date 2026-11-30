@@ -18,11 +18,32 @@ SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-change-me")
 DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 
+CSRF_TRUSTED_ORIGINS: list[str] = []
+
 # Railway sets RAILWAY_PUBLIC_DOMAIN automatically — trust it.
 RAILWAY_DOMAIN = os.getenv("RAILWAY_PUBLIC_DOMAIN")
 if RAILWAY_DOMAIN:
     ALLOWED_HOSTS.append(RAILWAY_DOMAIN)
-    CSRF_TRUSTED_ORIGINS = [f"https://{RAILWAY_DOMAIN}"]
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RAILWAY_DOMAIN}")
+
+# Anywhere else (Cloudflare): the public host names, comma-separated, e.g.
+# PUBLIC_HOSTS=scheduler.puckpromedia.com,puckpro-scheduler.<account>.workers.dev
+PUBLIC_HOSTS = [h.strip() for h in os.getenv("PUBLIC_HOSTS", "").split(",") if h.strip()]
+for _host in PUBLIC_HOSTS:
+    ALLOWED_HOSTS.append(_host)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{_host}")
+
+# Behind an HTTPS proxy that always sets X-Forwarded-Proto (the Cloudflare Worker does, and the
+# container is reachable only through it): treat those requests as HTTPS and keep cookies HTTPS-only.
+BEHIND_HTTPS_PROXY = os.getenv("BEHIND_HTTPS_PROXY", "false").lower() == "true"
+if BEHIND_HTTPS_PROXY:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+# Require a signed-in staff login for every page except the webhooks, machine APIs and health check
+# (those are marked @login_not_required and keep their own secrets). Off by default so Railway is unchanged.
+REQUIRE_LOGIN = os.getenv("REQUIRE_LOGIN", "false").lower() == "true"
 
 
 # --- Apps ---
@@ -44,6 +65,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    *(["django.contrib.auth.middleware.LoginRequiredMiddleware"] if REQUIRE_LOGIN else []),
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -73,6 +95,15 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 if DATABASE_URL:
     DATABASES = {"default": dj_database_url.parse(DATABASE_URL, conn_max_age=600)}
+    if DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3":
+        # A SQLite file as the production database (Cloudflare: one container, the file continuously
+        # copied to R2 by Litestream). WAL lets page reads run while a job writes; IMMEDIATE takes the
+        # write lock up front instead of failing mid-transaction; Litestream needs WAL.
+        DATABASES["default"].setdefault("OPTIONS", {}).update({
+            "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON;",
+            "transaction_mode": "IMMEDIATE",
+            "timeout": 20,
+        })
 else:
     DATABASES = {
         "default": {
@@ -83,6 +114,7 @@ else:
 
 
 # --- Auth ---
+LOGIN_URL = "/admin/login/"
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -157,3 +189,13 @@ SHOOT_REMINDERS_BLUEBUBBLES_PASSWORD = os.getenv("SHOOT_REMINDERS_BLUEBUBBLES_PA
 SHOOT_REMINDERS_EXPECTED_SENDER_NUMBER = os.getenv("SHOOT_REMINDERS_EXPECTED_SENDER_NUMBER", "")
 SHOOT_REMINDERS_VERIFIED_SENDER_NUMBER = os.getenv("SHOOT_REMINDERS_VERIFIED_SENDER_NUMBER", "")
 SHOOT_REMINDERS_SENDER_VERIFIED = os.getenv("SHOOT_REMINDERS_SENDER_VERIFIED", "false").lower() == "true"
+
+
+# --- Timed jobs ---
+# "in-process" (default, Railway): APScheduler runs inside the web process (poll every 5 min + a
+#     one-off escalation job per invite).
+# "external" (Cloudflare): no APScheduler; a timer outside the app calls POST /internal/cron/<task>/
+#     with X-Cron-Secret. The 5-minute invite poll already escalates invites whose deadline has
+#     passed, so the one-off escalation jobs are not needed.
+SCHEDULER_JOBS = os.getenv("SCHEDULER_JOBS", "in-process").strip().lower()
+CRON_SECRET = os.getenv("CRON_SECRET", "")

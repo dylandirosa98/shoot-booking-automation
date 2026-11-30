@@ -10,7 +10,8 @@ Steps:
    Reads creds from env (with sensible defaults):
        BOOTSTRAP_ADMIN_USERNAME (default: info@puckpromedia.com)
        BOOTSTRAP_ADMIN_EMAIL    (default: info@puckpromedia.com)
-       BOOTSTRAP_ADMIN_PASSWORD (default: Workspace_Puckpro99)
+       BOOTSTRAP_ADMIN_PASSWORD (no default: without it the account is created with no usable
+                                 password; set one with `manage.py changepassword <username>`)
 """
 import os
 from django.contrib.auth.models import User
@@ -42,14 +43,19 @@ class Command(BaseCommand):
         # 2. Ensure superuser exists
         username = os.getenv("BOOTSTRAP_ADMIN_USERNAME", "info@puckpromedia.com")
         email    = os.getenv("BOOTSTRAP_ADMIN_EMAIL",    "info@puckpromedia.com")
-        password = os.getenv("BOOTSTRAP_ADMIN_PASSWORD", "Workspace_Puckpro99")
+        password = os.getenv("BOOTSTRAP_ADMIN_PASSWORD", "")
 
         u, created = User.objects.get_or_create(
             username=username,
             defaults={"email": email, "is_staff": True, "is_superuser": True, "is_active": True},
         )
         if created:
-            u.set_password(password)
+            if password:
+                u.set_password(password)
+            else:
+                # No built-in default password: set one with changepassword.
+                u.set_unusable_password()
+                self.stdout.write(f"No BOOTSTRAP_ADMIN_PASSWORD: run `manage.py changepassword {username}` to sign in.")
             u.save()
             self.stdout.write(self.style.SUCCESS(f"Created superuser: {username}"))
         else:

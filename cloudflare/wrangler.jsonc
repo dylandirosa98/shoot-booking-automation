@@ -1,0 +1,59 @@
+// The videographer scheduler on Cloudflare (replaces the Railway "web" service + its Postgres).
+// Runbook: ../CLOUDFLARE.md. Deploy: `npm run deploy` in this folder (needs Docker for the image).
+// Lives in Jack@puckpromedia.com's Cloudflare account, next to the video site (puckpro-films).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "puckpro-scheduler",
+  "account_id": "41fec6388de57c8aa060f0fde68c2975",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+
+  // One container running the Django app (../Dockerfile). Exactly one: its database is a SQLite file.
+  // "basic" = 1/4 vCPU, 1 GiB. Measured locally on the real data: 6 s cold start, 124 MiB in use.
+  // "lite" (1/16 vCPU, 256 MiB, about $5/month cheaper) also passes every check but starts in ~25 s
+  // and pages take ~1.2 s; see CLOUDFLARE.md before switching.
+  "containers": [
+    {
+      "class_name": "SchedulerContainer",
+      "image": "../Dockerfile",
+      "image_build_context": "..",
+      "instance_type": "basic",
+      "max_instances": 1
+    }
+  ],
+  "durable_objects": {"bindings": [{"name": "SCHEDULER", "class_name": "SchedulerContainer"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["SchedulerContainer"]}],
+
+  // Every 5 minutes: check invite replies / escalate past deadlines (was APScheduler inside the web
+  // process), reminders tick, and every 15 minutes the reminder reconciliation. Does nothing until
+  // CRON_ENABLED is "true", so a copy deployed next to Railway never sends invites twice.
+  "triggers": {"crons": ["*/5 * * * *"]},
+
+  // The public address (puckpromedia.com's DNS is in this account; the certificate is automatic).
+  "routes": [{"pattern": "scheduler.puckpromedia.com", "custom_domain": true}],
+  "workers_dev": true,
+
+  "vars": {
+    "PUBLIC_HOSTS": "scheduler.puckpromedia.com,puckpro-scheduler.puckpromedia.workers.dev",
+    "CRON_ENABLED": "false",
+    "REQUIRE_LOGIN": "true",
+    "DEBUG": "False",
+    "WEB_CONCURRENCY": "2",
+    // Database copy in R2 (Litestream). The access key pair is a secret (an R2 token for this bucket only).
+    "LITESTREAM_BUCKET": "puckpro-scheduler-db",
+    "LITESTREAM_PATH": "scheduler/db.sqlite3",
+    "LITESTREAM_ENDPOINT": "https://41fec6388de57c8aa060f0fde68c2975.r2.cloudflarestorage.com",
+    // Same values as on Railway today.
+    "GOOGLE_CALENDAR_OWNER_EMAIL": "info@puckpromedia.com",
+    "NOTIFY_EMAIL": "info@puckpromedia.com",
+    "ESCALATION_HOURS": "24",
+    "SCORE_PENALTY_PER_MINUTE": "0.01",
+    "MAX_DRIVE_MINUTES": "180"
+  },
+  // Secrets (`npx wrangler secret put NAME`, or scripts/cloudflare/copy-railway-settings.sh):
+  //   SECRET_KEY, CRON_SECRET, LITESTREAM_ACCESS_KEY_ID, LITESTREAM_SECRET_ACCESS_KEY,
+  //   GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, GOOGLE_OAUTH_REFRESH_TOKEN, CLICKUP_API_TOKEN,
+  //   FACEBOOK_VERIFY_TOKEN, FOOTAGE_FEED_SECRET, OPPORTUNITIES_SYNC_SECRET,
+  //   SHOOT_REMINDERS_PIPEDRIVE_API_TOKEN, PIPEDRIVE_WEBHOOK_SECRET (new; see CLOUDFLARE.md)
+  "observability": {"enabled": true}
+}

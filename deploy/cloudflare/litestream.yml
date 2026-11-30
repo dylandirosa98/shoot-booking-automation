@@ -1,0 +1,15 @@
+# Litestream: keeps the scheduler's SQLite database continuously copied to Cloudflare R2.
+# Values come from the container's environment (set as Worker secrets; see CLOUDFLARE.md).
+dbs:
+  - path: /data/db.sqlite3
+    replica:
+      type: s3
+      bucket: ${LITESTREAM_BUCKET}
+      path: ${LITESTREAM_PATH}
+      endpoint: ${LITESTREAM_ENDPOINT}
+      region: auto
+      access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+      secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
+      force-path-style: true
+      # Changes reach R2 within about a second.
+      sync-interval: 1s

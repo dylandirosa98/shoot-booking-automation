@@ -1,0 +1,11 @@
+# Copy to .dev.vars for `npm run dev` (wrangler dev runs the real container through local Docker).
+# Point LITESTREAM_* at a local S3 server seeded with scripts/cloudflare/seed-r2.sh, or at real R2.
+SECRET_KEY=dev-only-secret
+CRON_SECRET=dev-cron-secret
+CRON_ENABLED=true
+PUBLIC_HOSTS=127.0.0.1,localhost
+FOOTAGE_FEED_SECRET=dev-feed-secret
+LITESTREAM_BUCKET=scheduler-dev
+LITESTREAM_ENDPOINT=http://<s3 host>:8333
+LITESTREAM_ACCESS_KEY_ID=local
+LITESTREAM_SECRET_ACCESS_KEY=local

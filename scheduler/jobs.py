@@ -56,8 +56,19 @@ def _run_poll():
         logger.exception("Poll job failed")
 
 
+def in_process_jobs_enabled() -> bool:
+    from django.conf import settings
+    return getattr(settings, "SCHEDULER_JOBS", "in-process") == "in-process"
+
+
 def schedule_escalation_check(invite_id: int) -> None:
-    """Schedule check_and_escalate to run when this invite expires."""
+    """Schedule check_and_escalate to run when this invite expires.
+
+    With SCHEDULER_JOBS=external there is no APScheduler: the 5-minute /internal/cron/poll-invites/
+    tick runs poll_all_pending_invites(), which escalates any pending invite past expires_at.
+    """
+    if not in_process_jobs_enabled():
+        return
     invite = Invite.objects.get(id=invite_id)
     sched = get_scheduler()
     job_id = f"escalate-invite-{invite_id}"

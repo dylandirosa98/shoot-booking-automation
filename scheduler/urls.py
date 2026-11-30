@@ -20,4 +20,6 @@ urlpatterns = [
     path("invites/<int:invite_id>/test-escalate/", views.simulate_escalate, name="simulate_escalate"),
     path("webhook/pipedrive/", views.pipedrive_webhook, name="pipedrive_webhook"),
     path("webhook/facebook/", views.facebook_webhook, name="facebook_webhook"),
+    path("healthz", views.healthz, name="healthz"),
+    path("internal/cron/<slug:task>/", views.internal_cron, name="internal_cron"),
 ]

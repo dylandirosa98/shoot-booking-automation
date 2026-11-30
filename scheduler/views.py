@@ -7,6 +7,7 @@ from datetime import datetime
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.decorators import login_not_required
 from django.http import JsonResponse, HttpResponse, HttpResponseForbidden, HttpResponseBadRequest
 from django.shortcuts import render, get_object_or_404, redirect
 from django.utils import timezone
@@ -602,6 +603,7 @@ def _ids_from_delete_payload(payload: dict) -> tuple[str | None, str | None]:
     return deal_id, activity_id
 
 
+@login_not_required
 @csrf_exempt
 @require_POST
 def pipedrive_webhook(request):
@@ -735,6 +737,7 @@ def _facebook_verify(request):
     return HttpResponseForbidden("Verification failed")
 
 
+@login_not_required
 @csrf_exempt
 def facebook_webhook(request):
     if request.method == "GET":
@@ -874,6 +877,7 @@ def game_opportunities(request):
     })
 
 
+@login_not_required
 @csrf_exempt
 @require_POST
 def sync_game_opportunities(request):
@@ -904,6 +908,7 @@ def sync_game_opportunities(request):
     })
 
 
+@login_not_required
 @csrf_exempt
 @require_POST
 def sync_client_names(request):
@@ -947,6 +952,7 @@ FOOTAGE_FEED_PAST_DAYS = 45
 FOOTAGE_FEED_FUTURE_DAYS = 180
 
 
+@login_not_required
 def footage_feed(request):
     import os
     from datetime import timedelta
@@ -1015,6 +1021,7 @@ def footage_feed(request):
     })
 
 
+@login_not_required
 def footage_recommendations(request):
     """Read-only active videographer roster, drive-time/rating scores, and invite statuses for PuckPro Studio."""
     import os
@@ -1118,6 +1125,7 @@ def footage_recommendations(request):
     })
 
 
+@login_not_required
 @csrf_exempt
 def footage_assign_videographer(request, shoot_id):
     """Two-way sync from PuckPro Studio: assign or unassign a shoot's confirmed videographer."""
@@ -1165,3 +1173,43 @@ def footage_assign_videographer(request, shoot_id):
         "status": shoot.status,
         "videographer": {"id": vid.id, "name": vid.name, "email": vid.email, "phone": vid.phone},
     })
+
+
+# ---------------------------------------------------------------------------
+# Hosting: health check and timed jobs (Cloudflare)
+# ---------------------------------------------------------------------------
+
+@login_not_required
+def healthz(request):
+    """Liveness for the Cloudflare Worker: the app is up and the database answers. No data shown."""
+    from django.db import connection
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+    except Exception:  # noqa: BLE001
+        logger.exception("healthz: database check failed")
+        return JsonResponse({"ok": False}, status=503)
+    return JsonResponse({"ok": True, "jobs": settings.SCHEDULER_JOBS})
+
+
+@login_not_required
+@csrf_exempt
+@require_POST
+def internal_cron(request, task):
+    """One tick of a timed job, called by the Worker's Cron Triggers (see scheduler/cron.py)."""
+    from .cron import TASKS, TaskBusy, run_task
+
+    expected = settings.CRON_SECRET
+    provided = request.headers.get("X-Cron-Secret", "")
+    if not expected or not hmac.compare_digest(provided.encode(), expected.encode()):
+        return JsonResponse({"error": "forbidden"}, status=403)
+    if task not in TASKS:
+        return JsonResponse({"error": "unknown task"}, status=404)
+    try:
+        return JsonResponse(run_task(task))
+    except TaskBusy:
+        return JsonResponse({"task": task, "status": "busy"}, status=409)
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("cron %s failed", task)
+        return JsonResponse({"task": task, "status": "error", "error": type(exc).__name__}, status=500)
