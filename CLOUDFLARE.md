@@ -1,8 +1,12 @@
 # Running the scheduler on Cloudflare (moving off Railway)
 
 Status: **live on Cloudflare since 2026-11-30 15:09 ET** (branch `feat/cloudflare-migration`, deployed from it).
-Railway's app is paused (`railway down`); the Railway project and its Postgres are kept, unchanged, for a
-rollback (below) until the Cloudflare version has run for a while.
+Railway's app is paused (`railway down`) and disconnected from GitHub (so a push to `main` can't start it
+again next to Cloudflare); the Railway project and its Postgres are kept, unchanged, for a rollback (below)
+until the Cloudflare version has run for a while.
+
+**Shipping a change now:** pushing to `main` deploys nothing. Merge it into this branch (or this branch into
+`main`), then `cd cloudflare && npm run deploy` (Docker needed). The container restarts in about 10 s.
 
 | Live piece | Where |
 |---|---|
@@ -129,8 +133,9 @@ Pick a quiet time (no one booking, no invite expiring in the next half hour).
 ### Rolling back (while the Railway project still exists)
 
 1. `npx wrangler deploy` with `"CRON_ENABLED": "false"` (stops the Cloudflare timed jobs).
-2. Bring Railway back: `railway service redeploy -p 06566c05-fffb-4a0e-947b-fd89f41feadc -s web -e production --from-source -y`
-   (or Railway dashboard → web → Deployments → Redeploy).
+2. Bring Railway back (it was disconnected from GitHub at cutover):
+   `railway service source connect -p 06566c05-fffb-4a0e-947b-fd89f41feadc -e production --service web --repo dylandirosa98/shoot-booking-automation --branch main`,
+   then `railway service redeploy -p 06566c05-fffb-4a0e-947b-fd89f41feadc -s web -e production --from-source -y`.
 3. Video site: `SCHEDULER_FEED_URL` back to `https://web-production-09290.up.railway.app/api/footage/shoots/`.
    Pipedrive: `repoint-pipedrive-webhooks.py --from scheduler.puckpromedia.com --to web-production-09290.up.railway.app --apply`.
 4. Anything booked while on Cloudflare lives only in its database. Download it (below) and copy it to a **new,
