@@ -142,6 +142,23 @@ Pick a quiet time (no one booking, no invite expiring in the next half hour).
    empty** Postgres with `DATABASE_URL=sqlite:///copy.sqlite3 python manage.py copy_database --target postgres://…`
    (it refuses a non-empty target and resets the id counters).
 
+## Tested live (2026-11-30, after the cutover)
+
+| Test | Result |
+|---|---|
+| Full test suite inside the production image | 218 pass |
+| Restore the live database from R2, compare with the cutover snapshot | integrity ok, no row lost, latest changes present |
+| Sign in and open every page (dashboard, all shoot tabs, 40 shoot pages, admin lists) | 57/58 load (the 58th, shoot reminders in admin, was never registered); median 0.19 s |
+| Every way in without a secret (webhooks, feed, assign, uploads, cron, buttons, admin) | all refused; the Facebook webhook accepted unsigned posts (also on Railway), fixed |
+| Forced restart while probing every 0.5 s | 0 failed requests; one waited 12 s while the container came back |
+| Deploy restart before the wait-and-resend fix | 3 failed requests and ~20 s unavailable (fixed: requests now wait and resend) |
+| 400 requests, 12 at a time | 0 errors; slow under that much load (dashboard ~8 s): a quarter CPU shared 12 ways. One video-site sync timed out during it and succeeded 2 minutes later |
+| "All shoots" page | was 1,269 queries / ~6 s; now 10 queries, same HTML on all 7 tabs |
+
+Capacity: one person at a time gets 0.2–0.9 s pages. For many simultaneous users, `standard-1` (1/2 vCPU,
+4 GiB, ~$26/month) roughly doubles throughput. `WEB_THREADS=4` is set as a secret (same as the default; it was
+used to force a restart test).
+
 ## Day to day
 
 - **Logs:** `cd cloudflare && npx wrangler tail` (Worker, cron runs and container output), or the Cloudflare dashboard.
