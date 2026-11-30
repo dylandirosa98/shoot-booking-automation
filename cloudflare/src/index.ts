@@ -37,12 +37,30 @@ export class SchedulerContainer extends Container<Env> {
 
   override async fetch(request: Request): Promise<Response> {
     await this.restartIfSettingsChanged();
+    // Kept for one retry: during a deploy or host maintenance the container can stop between the
+    // check below and the request reaching it; the library then answers 500 "container is not running".
+    const retry = request.clone();
+    await this.ensureStarted();
+    const response = await this.containerFetch(request, PORT);
+    if (response.status === 500 && !(await this.isRunning())) {
+      console.log(JSON.stringify({ container: "stopped mid-request; starting it and retrying once" }));
+      await this.ensureStarted();
+      return this.containerFetch(retry, PORT);
+    }
+    return response;
+  }
+
+  private async isRunning(): Promise<boolean> {
+    const state = await this.getState();
+    return state.status === "running" || state.status === "healthy";
+  }
+
+  private async ensureStarted(): Promise<void> {
     const state = await this.getState();
     if (state.status !== "healthy") {
       // The library's default wait for the port is 20 s; a cold start can take longer.
       await this.startAndWaitForPorts({ ports: PORT, cancellationOptions: { portReadyTimeoutMS: START_TIMEOUT_MS } });
     }
-    return this.containerFetch(request, PORT);
   }
 
   /**
