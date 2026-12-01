@@ -736,6 +736,14 @@ class EventsAutomationLeadsTests(StudioApiTestCase):
         self.assertRegex(state["at"], r"Z$")
         self.assertEqual(self.ok("GET", "manage")["lastPoll"], state)
 
+    def test_check_replies_now_waits_for_the_5_minute_check(self):
+        from .cron import _task_lock
+        with patch("scheduler.orchestrator.poll_all_pending_invites") as poll:
+            with _task_lock("poll-invites"):  # the 5-minute check is running
+                self.assertError(self.call("POST", "automation", {}), 409,
+                                 "The scheduler is checking replies right now (it does every 5 minutes). Refresh in a minute to see what it found.")
+            poll.assert_not_called()
+
     def test_poll_counts_acceptances(self):
         with patch.object(FakeCalendarClient, "get_attendee_status", return_value="accepted"):
             body = self.ok("POST", "automation", {})

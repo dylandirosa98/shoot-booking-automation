@@ -80,11 +80,23 @@ export function needsRestart(running: boolean, startedWith: string | undefined, 
  * During a deploy or host maintenance the old container stops before the new one is up; for those
  * few seconds the library answers 500 at once instead of waiting.
  */
-export async function isContainerUnavailable(response: Response): Promise<boolean> {
+export async function isContainerUnavailable(response: Response, request?: Request): Promise<boolean> {
   if (response.status !== 500 && response.status !== 503) return false;
   if ((response.headers.get("content-type") ?? "").includes("text/html")) return false;  // Django's own error page
   const text = await response.clone().text();
+  if (request && !safeToResend(request)) return NEVER_DELIVERED.test(text);
   return /^(Error proxying request to container|Failed to start container|There is no Container instance|Container suddenly disconnected)/.test(text);
+}
+
+/**
+ * Answers that mean the request never reached Django. "Container suddenly disconnected" and other proxy errors can
+ * come after Django already acted (sent a Calendar invite, created a shoot), so a change is only resent after these.
+ */
+const NEVER_DELIVERED = /^(Failed to start container|There is no Container instance|Error proxying request to container: The container is not running)/;
+
+/** Reads, and webhooks (Pipedrive and Facebook resend those themselves and Django ignores repeats), may always be resent. */
+export function safeToResend(request: Request): boolean {
+  return request.method === "GET" || request.method === "HEAD" || new URL(request.url).pathname.startsWith("/webhook/");
 }
 
 export function publicHosts(env: SchedulerEnv): string[] {
@@ -111,7 +123,7 @@ export async function handleFetch(request: Request, container: Fetcher,
   const forwarded = new Request(request, { headers });
   const retries = opts.retries ?? 15, waitMs = opts.waitMs ?? 2_000;
   let response = await container.fetch(forwarded.clone());
-  for (let attempt = 1; attempt <= retries && (await isContainerUnavailable(response)); attempt++) {
+  for (let attempt = 1; attempt <= retries && (await isContainerUnavailable(response, request)); attempt++) {
     console.log(JSON.stringify({ request: url.pathname, container: "restarting; resending", attempt }));
     await sleep(waitMs);
     response = await container.fetch(forwarded.clone());

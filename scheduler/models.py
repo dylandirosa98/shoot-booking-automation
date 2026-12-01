@@ -395,7 +395,9 @@ class ScheduleEvent(models.Model):
 
     at = models.DateTimeField(default=timezone_now, db_index=True)
     kind = models.CharField(max_length=30, choices=KIND_CHOICES)
-    shoot = models.ForeignKey(Shoot, null=True, blank=True, on_delete=models.SET_NULL, related_name="events")
+    # No database-level constraint: if the app is ever rolled back to a version without this model, deleting a shoot
+    # must still work (Django does SET_NULL in Python, which older code can't do for a model it doesn't know).
+    shoot = models.ForeignKey(Shoot, null=True, blank=True, on_delete=models.SET_NULL, related_name="events", db_constraint=False)
     message = models.TextField(blank=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
 

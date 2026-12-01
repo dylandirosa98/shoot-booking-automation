@@ -34,7 +34,7 @@ class Migration(migrations.Migration):
                 ('kind', models.CharField(choices=[('booking_needed', 'Booking needed'), ('confirmed', 'Confirmed'), ('cancelled', 'Cancelled'), ('reopened', 'Reopened'), ('studio_edit', 'Changed in Studio')], max_length=30)),
                 ('message', models.TextField(blank=True)),
                 ('resolved_at', models.DateTimeField(blank=True, null=True)),
-                ('shoot', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='events', to='scheduler.shoot')),
+                ('shoot', models.ForeignKey(blank=True, db_constraint=False, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='events', to='scheduler.shoot')),
             ],
             options={
                 'ordering': ['-at', '-id'],

@@ -45,7 +45,7 @@ export class SchedulerContainer extends Container<Env> {
     const original = request.clone();
     await this.ensureStarted();
     let response = await this.containerFetch(request, PORT);
-    for (let attempt = 1; attempt <= RETRIES && (await isContainerUnavailable(response)); attempt++) {
+    for (let attempt = 1; attempt <= RETRIES && (await isContainerUnavailable(response, original)); attempt++) {
       console.log(JSON.stringify({ container: "unavailable mid-request; waiting to resend", attempt }));
       await new Promise((resolve) => setTimeout(resolve, 2_000));
       try {

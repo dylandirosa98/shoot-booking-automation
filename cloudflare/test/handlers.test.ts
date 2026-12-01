@@ -66,6 +66,29 @@ describe("visitor requests", () => {
     expect(bodies).toEqual(Array(4).fill('{"meta":{}}'));
   });
 
+  it("never resend a change Django may already have made (a send, a new shoot): only when it never arrived", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    for (const [answer, expectedCalls] of [
+      ["Container suddenly disconnected, try again", 1],
+      ["Error proxying request to container: Network connection lost.", 1],
+      ["Error proxying request to container: The container is not running, consider calling start()", 2],
+      ["Failed to start container: x", 2],
+    ] as const) {
+      let calls = 0;
+      const container: Fetcher = { fetch: async () => (++calls === 1 ? new Response(answer, { status: 500 }) : new Response("{}", { status: 200 })) };
+      const res = await handleFetch(new Request("https://scheduler.puckpromedia.com/api/studio/v1/shoots/5/send", {
+        method: "POST", body: '{"action":"send"}', headers: { "Content-Type": "application/json" },
+      }), container, { waitMs: 1 });
+      expect([answer, calls]).toEqual([answer, expectedCalls]);
+      expect(res.status).toBe(expectedCalls === 1 ? 500 : 200);
+    }
+    // Page loads still wait through a restart.
+    let reads = 0;
+    const flaky: Fetcher = { fetch: async () => (++reads === 1 ? new Response("Container suddenly disconnected, try again", { status: 500 }) : new Response("ok")) };
+    expect((await handleFetch(new Request("https://scheduler.puckpromedia.com/api/studio/v1/overview"), flaky, { waitMs: 1 })).status).toBe(200);
+    expect(reads).toBe(2);
+  });
+
   it("give up after the retries and pass on the last answer; never retry the app's own errors", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     let calls = 0;

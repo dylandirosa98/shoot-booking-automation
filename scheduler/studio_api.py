@@ -1025,8 +1025,14 @@ def resolve_event(request, user, body, event_id):
 def automation(request, user, body):
     """"Check replies now": the invite poll (Calendar replies and deadlines) and client names. Never texts."""
     from .client_names import retry_missing_client_names
+    from .cron import TaskBusy, _task_lock
     from .orchestrator import poll_all_pending_invites
-    poll = poll_all_pending_invites()
+    # The same lock as the 5-minute check, so a click can never run alongside it (or itself) and act on an invite twice.
+    try:
+        with _task_lock("poll-invites"):
+            poll = poll_all_pending_invites()
+    except TaskBusy:
+        raise SchedulingError(409, "The scheduler is checking replies right now (it does every 5 minutes). Refresh in a minute to see what it found.") from None
     try:
         names = retry_missing_client_names(force=True)
     except Exception:  # noqa: BLE001
