@@ -1,0 +1,68 @@
+{
+    "filter": "pending",
+    "shoots": [
+        {
+            "id": 2,
+            "pipedriveDealId": "4101",
+            "pipedriveActivityId": "31000501",
+            "title": "Mason Reyes \u2014 Flyers Training Center",
+            "clientName": "Carla Reyes",
+            "clientNameOverride": "",
+            "displayClientName": "Carla Reyes",
+            "location": "Flyers Training Center, 601 Laurel Oak Rd, Voorhees Township, NJ 08043",
+            "lat": 39.8459,
+            "lng": -74.9645,
+            "shootAt": "2026-12-04T00:00:00.000Z",
+            "durationMinutes": 120,
+            "status": "pending",
+            "confirmedVideographerId": null,
+            "driveFolderId": "",
+            "driveFolderUrl": "",
+            "driveError": "",
+            "notes": "",
+            "queueEnabled": false,
+            "createdAt": "2026-11-22T01:48:38.823Z",
+            "updatedAt": "2026-12-01T01:48:38.823Z",
+            "confirmedVideographer": null,
+            "currentInvitee": null,
+            "priorInvitees": []
+        }
+    ],
+    "tabs": [
+        [
+            "all",
+            "All",
+            15
+        ],
+        [
+            "upcoming",
+            "Upcoming",
+            11
+        ],
+        [
+            "past",
+            "Past",
+            3
+        ],
+        [
+            "pending",
+            "Pending",
+            7
+        ],
+        [
+            "confirmed",
+            "Confirmed",
+            5
+        ],
+        [
+            "failed",
+            "Failed",
+            2
+        ],
+        [
+            "cancelled",
+            "Cancelled",
+            1
+        ]
+    ]
+}

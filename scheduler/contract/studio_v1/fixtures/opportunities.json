@@ -1,0 +1,310 @@
+{
+    "generatedAt": "2026-11-30 07:12 ET",
+    "updatedAt": "2026-12-01T01:48:39.085Z",
+    "summary": {
+        "shoot_days": 2,
+        "upcoming_shoots": 3,
+        "total_games": 14,
+        "unique_teams": 19,
+        "direct_matches": 2,
+        "maybe_matches": 1,
+        "crm_records_scanned": 1240,
+        "new_matches": 1
+    },
+    "sites": [
+        {
+            "name": "AYHL",
+            "url": "https://atlantichockey.org"
+        },
+        {
+            "name": "GameSheet",
+            "url": "https://gamesheetstats.com"
+        },
+        {
+            "name": "AHF",
+            "url": "https://example.com/ahf"
+        },
+        {
+            "name": "THF",
+            "url": "https://example.com/thf"
+        },
+        {
+            "name": "FedHockey",
+            "url": "https://example.com/fedhockey"
+        }
+    ],
+    "coverage": {
+        "scope": "Shoot days in the next 14 days, at the rinks we have shoots.",
+        "ai_model": "gemini-2.5-flash",
+        "ai_days_checked": 2,
+        "ai_days_failed": 0,
+        "ai_games_added": 3,
+        "crm_scope": "Open and won Pipedrive deals and leads from the last 18 months."
+    },
+    "sourceStatus": [
+        {
+            "source": "AYHL",
+            "status": "ok",
+            "games": 42
+        },
+        {
+            "source": "GameSheet",
+            "status": "ok",
+            "games": 118
+        },
+        {
+            "source": "AHF",
+            "status": "ok",
+            "games": 17
+        },
+        {
+            "source": "THF",
+            "status": "failed",
+            "error": "timeout"
+        },
+        {
+            "source": "FedHockey",
+            "status": "ok",
+            "games": 9
+        }
+    ],
+    "sourceWarnings": [
+        "THF timed out; its games at these rinks are missing."
+    ],
+    "complete": false,
+    "previousGeneratedAt": "2026-11-29 07:10 ET",
+    "days": [
+        {
+            "date": "2026-12-02",
+            "date_label": "Tuesday, December 1",
+            "rinks": [
+                "Hollydell Ice Arena"
+            ],
+            "shoots": [
+                {
+                    "time": "6:00 PM",
+                    "rink": "Hollydell Ice Arena",
+                    "title": "Ellis Hartman \u2014 Hollydell",
+                    "client_name": "Dana Hartman",
+                    "location": "Hollydell Ice Arena, 601 Hollydell Dr, Sewell, NJ 08080",
+                    "client_note": "Player #17, white jerseys. Parents want recruiting cuts."
+                }
+            ],
+            "games": [
+                {
+                    "time": "4:30 PM",
+                    "rink": "Hollydell Ice Arena",
+                    "published_venue": "Hollydell Rink 1",
+                    "away": "Jr Titans 14U AA",
+                    "home": "Philadelphia Little Flyers 14U",
+                    "division": "14U AA",
+                    "site": "AYHL",
+                    "source_url": "https://atlantichockey.org"
+                },
+                {
+                    "time": "6:00 PM",
+                    "rink": "Hollydell Ice Arena",
+                    "published_venue": "Hollydell Rink 2",
+                    "away": "Mercer Chiefs 14U",
+                    "home": "Jr Titans 14U AA",
+                    "division": "14U AA",
+                    "site": "AYHL"
+                },
+                {
+                    "time": "7:40 PM",
+                    "rink": "Hollydell Ice Arena",
+                    "published_venue": "Hollydell Rink 1",
+                    "away": "Hollydell Hawks 12U",
+                    "home": "Wyomissing Thunder 12U",
+                    "division": "12U A",
+                    "site": "GameSheet",
+                    "discovery": "AI web research"
+                }
+            ],
+            "teams": [
+                {
+                    "name": "Jr Titans 14U AA",
+                    "rink": "Hollydell Ice Arena",
+                    "site": "AYHL",
+                    "direct_matches_count": 1,
+                    "games": [
+                        {
+                            "time": "4:30 PM",
+                            "opponent": "Philadelphia Little Flyers 14U"
+                        },
+                        {
+                            "time": "6:00 PM",
+                            "opponent": "Mercer Chiefs 14U"
+                        }
+                    ]
+                },
+                {
+                    "name": "Mercer Chiefs 14U",
+                    "rink": "Hollydell Ice Arena",
+                    "site": "AYHL",
+                    "maybe_matches_count": 1,
+                    "games": [
+                        {
+                            "time": "6:00 PM",
+                            "opponent": "Jr Titans 14U AA"
+                        }
+                    ]
+                },
+                {
+                    "name": "Hollydell Hawks 12U",
+                    "rink": "Hollydell Ice Arena",
+                    "site": "GameSheet",
+                    "games": [
+                        {
+                            "time": "7:40 PM",
+                            "opponent": "Wyomissing Thunder 12U"
+                        }
+                    ]
+                }
+            ],
+            "direct_matches": [
+                {
+                    "crm_title": "Rosalie Vance deal",
+                    "crm_url": "https://example.com/deal/1",
+                    "crm_status": "open",
+                    "crm_person": "Rosalie Vance",
+                    "team": "Jr Titans 14U AA",
+                    "rink": "Hollydell Ice Arena",
+                    "is_new": true,
+                    "games": [
+                        {
+                            "time": "4:30 PM",
+                            "opponent": "Philadelphia Little Flyers 14U",
+                            "published_venue": "Hollydell Rink 1",
+                            "site": "AYHL",
+                            "source_url": "https://atlantichockey.org"
+                        }
+                    ],
+                    "our_shoots": [
+                        {
+                            "time": "6:00 PM",
+                            "title": "Ellis Hartman \u2014 Hollydell",
+                            "client_name": "Dana Hartman",
+                            "rink": "Hollydell Ice Arena",
+                            "crm_url": "https://example.com/deal/2"
+                        }
+                    ],
+                    "reason": "Club + age group match (Jr Titans, 14U)",
+                    "evidence": "Deal note: \"son plays 14U AA for the Titans, interested in a highlight package\"."
+                }
+            ],
+            "maybe_matches": [
+                {
+                    "crm_title": "Kurt Albrecht lead",
+                    "crm_url": "https://example.com/lead/3",
+                    "crm_status": "lost",
+                    "team": "Mercer Chiefs 14U",
+                    "rink": "Hollydell Ice Arena",
+                    "games": [
+                        {
+                            "time": "6:00 PM",
+                            "opponent": "Jr Titans 14U AA",
+                            "published_venue": "Hollydell Rink 2",
+                            "site": "AYHL"
+                        }
+                    ],
+                    "our_shoots": [
+                        {
+                            "time": "6:00 PM",
+                            "title": "Ellis Hartman \u2014 Hollydell",
+                            "client_name": "Dana Hartman",
+                            "rink": "Hollydell Ice Arena"
+                        }
+                    ],
+                    "reason": "Club match \u2014 verify age group/level",
+                    "evidence": "Lead form: \"Mercer Chiefs, not sure of level yet\"."
+                }
+            ]
+        },
+        {
+            "date": "2026-12-04",
+            "date_label": "Thursday, December 3",
+            "rinks": [
+                "Wall Sports Arena"
+            ],
+            "coverage_warnings": [
+                "THF failed, so Wall Sports Arena games from THF are missing."
+            ],
+            "shoots": [
+                {
+                    "time": "11:00 AM",
+                    "rink": "Wall Sports Arena",
+                    "title": "Jr Eagles 16U full game",
+                    "client_name": "Coach Pat Moran",
+                    "location": "Wall Sports Arena, 1215 NJ-34, Wall Township, NJ 07719"
+                }
+            ],
+            "games": [
+                {
+                    "time": "11:00 AM",
+                    "rink": "Wall Sports Arena",
+                    "away": "Jr Eagles 16U",
+                    "home": "Shore Whalers 16U",
+                    "division": "16U AAA",
+                    "site": "GameSheet"
+                }
+            ],
+            "teams": [
+                {
+                    "name": "Shore Whalers 16U",
+                    "rink": "Wall Sports Arena",
+                    "site": "GameSheet",
+                    "direct_matches_count": 1,
+                    "games": [
+                        {
+                            "time": "11:00 AM",
+                            "opponent": "Jr Eagles 16U"
+                        }
+                    ]
+                }
+            ],
+            "direct_matches": [
+                {
+                    "crm_title": "Whalers parent group",
+                    "crm_url": "https://example.com/deal/4",
+                    "crm_status": "won",
+                    "team": "Shore Whalers 16U",
+                    "rink": "Wall Sports Arena",
+                    "games": [
+                        {
+                            "time": "11:00 AM",
+                            "opponent": "Jr Eagles 16U",
+                            "published_venue": "Wall Sports Arena",
+                            "site": "GameSheet"
+                        }
+                    ],
+                    "our_shoots": [
+                        {
+                            "time": "11:00 AM",
+                            "title": "Jr Eagles 16U full game",
+                            "client_name": "Coach Pat Moran",
+                            "rink": "Wall Sports Arena"
+                        }
+                    ],
+                    "reason": "Club + age group match (Whalers, 16U)",
+                    "evidence": "Won deal last season for a full-game package."
+                }
+            ],
+            "maybe_matches": []
+        }
+    ],
+    "allRinks": [
+        "Hollydell Ice Arena",
+        "Wall Sports Arena"
+    ],
+    "allDates": [
+        {
+            "value": "2026-12-02",
+            "label": "Tuesday, December 1"
+        },
+        {
+            "value": "2026-12-04",
+            "label": "Thursday, December 3"
+        }
+    ]
+}

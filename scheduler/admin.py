@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib import admin
-from .models import Editor, EditorVideoTypeRank, EditJob, Videographer, VideographerServiceState, Shoot, Invite, SchedulingSettings, FacebookLead, GameOpportunitySnapshot
+from .models import Editor, EditorVideoTypeRank, EditJob, Videographer, VideographerServiceState, Shoot, Invite, SchedulingSettings, FacebookLead, GameOpportunitySnapshot, ScheduleEvent
 
 
 @admin.register(SchedulingSettings)
@@ -129,3 +129,11 @@ class GameOpportunitySnapshotAdmin(admin.ModelAdmin):
     list_display = ("generated_at", "updated_at", "created_at")
     readonly_fields = ("created_at", "updated_at")
 
+
+
+@admin.register(ScheduleEvent)
+class ScheduleEventAdmin(admin.ModelAdmin):
+    list_display = ("at", "kind", "shoot", "message", "resolved_at")
+    list_filter = ("kind", ("resolved_at", admin.EmptyFieldListFilter))
+    search_fields = ("message",)
+    raw_id_fields = ("shoot",)

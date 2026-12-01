@@ -1,0 +1,1158 @@
+[
+  {
+    "name": "save notes (template)",
+    "method": "POST",
+    "path": "/api/scheduling/shoots/2/send",
+    "request": {
+      "action": "save_notes",
+      "descriptionType": "individual",
+      "for": "Avery Collins",
+      "location": "Flyers Training Center",
+      "playerInfo": "Mason Reyes #9",
+      "rink": "Rink 1",
+      "requirements": "Record full shifts.",
+      "requests": "B-roll before faceoffs."
+    },
+    "status": 200,
+    "response": {
+      "ok": true,
+      "message": "Invite notes saved."
+    }
+  },
+  {
+    "name": "manual send",
+    "method": "POST",
+    "path": "/api/scheduling/shoots/2/send",
+    "request": {
+      "action": "send",
+      "videographerId": 1,
+      "descriptionType": "custom",
+      "notes": "Arrive early."
+    },
+    "status": 200,
+    "response": {
+      "ok": true,
+      "message": "Manual invite sent to Avery Collins. (Calendar is in test mode: no email went out.)"
+    }
+  },
+  {
+    "name": "manual send error: already active",
+    "method": "POST",
+    "path": "/api/scheduling/shoots/2/send",
+    "request": {
+      "action": "send",
+      "videographerId": 1,
+      "descriptionType": "custom",
+      "notes": "x"
+    },
+    "status": 400,
+    "response": {
+      "error": "That videographer is already the active invitee."
+    }
+  },
+  {
+    "name": "add to queue",
+    "method": "POST",
+    "path": "/api/scheduling/shoots/2/queue",
+    "request": {
+      "videographerId": 4,
+      "waitHours": 12
+    },
+    "status": 200,
+    "response": {
+      "ok": true,
+      "message": "Added Owen Sullivan to the manual queue. Send to the first person when ready to start it."
+    }
+  },
+  {
+    "name": "add to queue error: inactive videographer (404)",
+    "method": "POST",
+    "path": "/api/scheduling/shoots/2/queue",
+    "request": {
+      "videographerId": 13,
+      "waitHours": 6
+    },
+    "status": 404,
+    "response": {
+      "error": "Choose an active videographer."
+    }
+  },
+  {
+    "name": "detail after queue",
+    "method": "GET",
+    "path": "/api/scheduling/shoots/2",
+    "request": null,
+    "status": 200,
+    "response": {
+      "shoot": {
+        "id": 2,
+        "pipedriveDealId": "4101",
+        "pipedriveActivityId": "31000501",
+        "title": "Mason Reyes \u2014 Flyers Training Center",
+        "clientName": "Carla Reyes",
+        "clientNameOverride": "",
+        "displayClientName": "Carla Reyes",
+        "location": "Flyers Training Center, 601 Laurel Oak Rd, Voorhees Township, NJ 08043",
+        "lat": 39.8459,
+        "lng": -74.9645,
+        "shootAt": "2026-12-04T00:00:00.000Z",
+        "durationMinutes": 120,
+        "status": "pending",
+        "confirmedVideographerId": null,
+        "driveFolderId": "",
+        "driveFolderUrl": "",
+        "driveError": "",
+        "notes": "x",
+        "queueEnabled": true,
+        "createdAt": "2026-11-22T01:48:38.823Z",
+        "updatedAt": "2026-12-01T01:49:10.720Z"
+      },
+      "shootState": "NJ",
+      "invites": [
+        {
+          "id": 15,
+          "shootId": 2,
+          "videographerId": 1,
+          "rank": 0,
+          "score": 4.77737763993658,
+          "driveMinutes": 12.262236006342047,
+          "driveMiles": 9.196677004756534,
+          "eventId": "fake-b99b544baa71",
+          "calendarError": "",
+          "calendarLastAttemptAt": "2026-12-01T01:49:10.123Z",
+          "drivePermissionId": "",
+          "status": "pending",
+          "sentAt": "2026-12-01T01:49:10.123Z",
+          "expiresAt": "2026-12-02T01:49:10.123Z",
+          "respondedAt": null,
+          "queueWaitHours": 24,
+          "deadlineNotifiedAt": null,
+          "videographer": {
+            "id": 1,
+            "name": "Avery Collins",
+            "email": "avery@example.com",
+            "phone": "+15550100000",
+            "city": "Cherry Hill",
+            "state": "NJ",
+            "serviceStates": [
+              "NJ",
+              "PA"
+            ],
+            "rating": 4.9,
+            "active": true,
+            "hasCoords": true
+          }
+        },
+        {
+          "id": 16,
+          "shootId": 2,
+          "videographerId": 4,
+          "rank": 1,
+          "score": 4.308007225616691,
+          "driveMinutes": 49.19927743833092,
+          "driveMiles": 36.89945807874819,
+          "eventId": "",
+          "calendarError": "",
+          "calendarLastAttemptAt": null,
+          "drivePermissionId": "",
+          "status": "pending",
+          "sentAt": "2026-12-01T01:49:10.716Z",
+          "expiresAt": "2026-12-01T01:49:10.716Z",
+          "respondedAt": null,
+          "queueWaitHours": 12,
+          "deadlineNotifiedAt": null,
+          "videographer": {
+            "id": 4,
+            "name": "Owen Sullivan",
+            "email": "owen@example.com",
+            "phone": "+15550100003",
+            "city": "King of Prussia",
+            "state": "PA",
+            "serviceStates": [
+              "DE",
+              "NJ",
+              "PA"
+            ],
+            "rating": 4.8,
+            "active": true,
+            "hasCoords": true
+          }
+        }
+      ],
+      "eligible": [
+        {
+          "id": 9,
+          "name": "Grace Kim",
+          "email": "grace@example.com",
+          "phone": "+15550100008",
+          "city": "Stamford",
+          "state": "CT",
+          "serviceStates": [
+            "CT",
+            "NY"
+          ],
+          "rating": 4.5,
+          "active": true,
+          "hasCoords": true,
+          "inviteStatus": "not_queued",
+          "sendDisabled": false
+        },
+        {
+          "id": 12,
+          "name": "Caleb Nguyen",
+          "email": "caleb@example.com",
+          "phone": "+15550100011",
+          "city": "Newark",
+          "state": "DE",
+          "serviceStates": [
+            "DE",
+            "PA"
+          ],
+          "rating": 3.6,
+          "active": true,
+          "hasCoords": true,
+          "inviteStatus": "not_queued",
+          "sendDisabled": false
+        },
+        {
+          "id": 11,
+          "name": "Nora Fitzgerald",
+          "email": "nora@example.com",
+          "phone": "+15550100010",
+          "city": "Boston",
+          "state": "MA",
+          "serviceStates": [
+            "MA",
+            "NH"
+          ],
+          "rating": 4.9,
+          "active": true,
+          "hasCoords": true,
+          "inviteStatus": "not_queued",
+          "sendDisabled": false
+        },
+        {
+          "id": 10,
+          "name": "Sam Ortiz",
+          "email": "sam@example.com",
+          "phone": "+15550100009",
+          "city": "Worcester",
+          "state": "MA",
+          "serviceStates": [
+            "MA",
+            "RI"
+          ],
+          "rating": 4.2,
+          "active": true,
+          "hasCoords": true,
+          "inviteStatus": "not_queued",
+          "sendDisabled": false
+        },
+        {
+          "id": 1,
+          "name": "Avery Collins",
+          "email": "avery@example.com",
+          "phone": "+15550100000",
+          "city": "Cherry Hill",
+          "state": "NJ",
+          "serviceStates": [
+            "NJ",
+            "PA"
+          ],
+          "rating": 4.9,
+          "active": true,
+          "hasCoords": true,
+          "inviteStatus": "pending",
+          "sendDisabled": true
+        },
+        {
+          "id": 2,
+          "name": "Marcus Bell",
+          "email": "marcus@example.com",
+          "phone": "+15550100001",
+          "city": "Toms River",
+          "state": "NJ",
+          "serviceStates": [
+            "NJ"
+          ],
+          "rating": 4.6,
+          "active": true,
+          "hasCoords": true,
+          "inviteStatus": "not_queued",
+          "sendDisabled": false
+        },
+        {
+          "id": 3,
+          "name": "Priya Raman",
+          "email": "priya@example.com",
+          "phone": "+15550100002",
+          "city": "Morristown",
+          "state": "NJ",
+          "serviceStates": [
+            "NJ",
+            "NY"
+          ],
+          "rating": 4.3,
+          "active": true,
+          "hasCoords": true,
+          "inviteStatus": "not_queued",
+          "sendDisabled": false
+        },
+        {
+          "id": 7,
+          "name": "Hannah Weiss",
+          "email": "hannah@example.com",
+          "phone": "+15550100006",
+          "city": "White Plains",
+          "state": "NY",
+          "serviceStates": [
+            "CT",
+            "NY"
+          ],
+          "rating": 4.7,
+          "active": true,
+          "hasCoords": true,
+          "inviteStatus": "not_queued",
+          "sendDisabled": false
+        },
+        {
+          "id": 8,
+          "name": "Tyler Brooks",
+          "email": "tyler@example.com",
+          "phone": "+15550100007",
+          "city": "Long Island City",
+          "state": "NY",
+          "serviceStates": [
+            "NY"
+          ],
+          "rating": 3.8,
+          "active": true,
+          "hasCoords": true,
+          "inviteStatus": "not_queued",
+          "sendDisabled": false
+        },
+        {
+          "id": 4,
+          "name": "Owen Sullivan",
+          "email": "owen@example.com",
+          "phone": "+15550100003",
+          "city": "King of Prussia",
+          "state": "PA",
+          "serviceStates": [
+            "DE",
+            "NJ",
+            "PA"
+          ],
+          "rating": 4.8,
+          "active": true,
+          "hasCoords": true,
+          "inviteStatus": "pending",
+          "sendDisabled": false
+        },
+        {
+          "id": 6,
+          "name": "Diego Alvarez",
+          "email": "diego@example.com",
+          "phone": "+15550100005",
+          "city": "Pittsburgh",
+          "state": "PA",
+          "serviceStates": [
+            "PA"
+          ],
+          "rating": 4.4,
+          "active": true,
+          "hasCoords": true,
+          "inviteStatus": "not_queued",
+          "sendDisabled": false
+        },
+        {
+          "id": 5,
+          "name": "Lena Park",
+          "email": "lena@example.com",
+          "phone": "+15550100004",
+          "city": "Allentown",
+          "state": "PA",
+          "serviceStates": [
+            "PA"
+          ],
+          "rating": 4.1,
+          "active": true,
+          "hasCoords": true,
+          "inviteStatus": "not_queued",
+          "sendDisabled": false
+        }
+      ],
+      "reorderable": [
+        {
+          "id": 16,
+          "shootId": 2,
+          "videographerId": 4,
+          "rank": 1,
+          "score": 4.308007225616691,
+          "driveMinutes": 49.19927743833092,
+          "driveMiles": 36.89945807874819,
+          "eventId": "",
+          "calendarError": "",
+          "calendarLastAttemptAt": null,
+          "drivePermissionId": "",
+          "status": "pending",
+          "sentAt": "2026-12-01T01:49:10.716Z",
+          "expiresAt": "2026-12-01T01:49:10.716Z",
+          "respondedAt": null,
+          "queueWaitHours": 12,
+          "deadlineNotifiedAt": null,
+          "videographer": {
+            "id": 4,
+            "name": "Owen Sullivan",
+            "email": "owen@example.com",
+            "phone": "+15550100003",
+            "city": "King of Prussia",
+            "state": "PA",
+            "serviceStates": [
+              "DE",
+              "NJ",
+              "PA"
+            ],
+            "rating": 4.8,
+            "active": true,
+            "hasCoords": true
+          }
+        }
+      ],
+      "confirmedVideographer": null,
+      "manualSendAvailable": true,
+      "ranked": [
+        {
+          "videographer": {
+            "id": 1,
+            "name": "Avery Collins",
+            "email": "avery@example.com",
+            "phone": "+15550100000",
+            "city": "Cherry Hill",
+            "state": "NJ",
+            "serviceStates": [
+              "NJ",
+              "PA"
+            ],
+            "rating": 4.9,
+            "active": true,
+            "hasCoords": true
+          },
+          "score": 4.77737763993658,
+          "driveMiles": 9.196677004756534,
+          "driveMinutes": 12.262236006342047
+        },
+        {
+          "videographer": {
+            "id": 4,
+            "name": "Owen Sullivan",
+            "email": "owen@example.com",
+            "phone": "+15550100003",
+            "city": "King of Prussia",
+            "state": "PA",
+            "serviceStates": [
+              "DE",
+              "NJ",
+              "PA"
+            ],
+            "rating": 4.8,
+            "active": true,
+            "hasCoords": true
+          },
+          "score": 4.308007225616691,
+          "driveMiles": 36.89945807874819,
+          "driveMinutes": 49.19927743833092
+        },
+        {
+          "videographer": {
+            "id": 2,
+            "name": "Marcus Bell",
+            "email": "marcus@example.com",
+            "phone": "+15550100001",
+            "city": "Toms River",
+            "state": "NJ",
+            "serviceStates": [
+              "NJ"
+            ],
+            "rating": 4.6,
+            "active": true,
+            "hasCoords": true
+          },
+          "score": 3.883928453936117,
+          "driveMiles": 53.70536595479116,
+          "driveMinutes": 71.60715460638822
+        },
+        {
+          "videographer": {
+            "id": 3,
+            "name": "Priya Raman",
+            "email": "priya@example.com",
+            "phone": "+15550100002",
+            "city": "Morristown",
+            "state": "NJ",
+            "serviceStates": [
+              "NJ",
+              "NY"
+            ],
+            "rating": 4.3,
+            "active": true,
+            "hasCoords": true
+          },
+          "score": 3.078762573745995,
+          "driveMiles": 91.59280696905037,
+          "driveMinutes": 122.12374262540051
+        }
+      ],
+      "events": [
+        {
+          "id": 2,
+          "at": "2026-12-01T01:48:39.005Z",
+          "kind": "booking_needed",
+          "shootId": 2,
+          "message": "A new shoot arrived and needs a videographer booked manually.",
+          "resolvedAt": "2026-12-01T01:49:10.118Z"
+        }
+      ],
+      "reminders": [],
+      "defaults": {
+        "individual": {
+          "requirements": "Record (Player name and #) full shifts, keeping the camera framed on them throughout each play. If they pass the puck, take a shot, or create a play, follow the play briefly to capture the result before panning back over to them. Stay aware of where they are at and be prepared to record at all times, ensuring no game action is missed. (For example, if there's a mid play line change the camera should be on them recording before they even hop the bench)",
+          "requests": "Record closeup b-roll prior to faceoffs in the near side zone, between whistles ONLY (not during the play). Follow all videographer manual instructions, ensure settings are correct, no flat or Log color profiles. Should be shooting at 4k 60fps."
+        },
+        "full_game": {
+          "requirements": "Record the full game, following the puck/play from whistle to whistle. Stop your recording between whistles, but ensure no gameplay is missed. Every clip should start 2-3 seconds before the puck is dropped, and all clips should end with a whistle (unless there is a goal or great save, then focus on the celebrations or reactions and stop your recording after that).",
+          "requests": "Record warmup b-roll if possible, otherwise, record closeup b-roll prior to faceoffs in the near side zone, between whistles (not during the play) to be used for a hype reel. Follow all videographer manual instructions, ensure settings are correct, no flat or Log color profiles. Should be shooting in 4k 60fps."
+        }
+      },
+      "mode": {
+        "liveWrites": false,
+        "testing": false,
+        "automation": false,
+        "calendar": "fake",
+        "drive": "off",
+        "clickup": "fake",
+        "pipedriveRead": false,
+        "pipedriveWrite": false,
+        "pipedriveWebhook": false,
+        "facebookWebhook": false,
+        "ownerEmail": false,
+        "opportunitiesSync": false,
+        "footageFeed": false,
+        "reminders": "off"
+      }
+    }
+  },
+  {
+    "name": "reorder queue",
+    "method": "POST",
+    "path": "/api/scheduling/shoots/2/reorder",
+    "request": {
+      "inviteIds": [
+        16
+      ],
+      "waitHours": {
+        "16": 8
+      }
+    },
+    "status": 200,
+    "response": {
+      "ok": true,
+      "message": "Queued invite order updated."
+    }
+  },
+  {
+    "name": "remove from queue",
+    "method": "POST",
+    "path": "/api/scheduling/invites/16/remove",
+    "request": {},
+    "status": 200,
+    "response": {
+      "ok": true,
+      "message": "Removed from the queue."
+    }
+  },
+  {
+    "name": "test: run deadline check",
+    "method": "POST",
+    "path": "/api/scheduling/invites/15/escalate",
+    "request": {},
+    "status": 200,
+    "response": {
+      "ok": true,
+      "message": "Deadline check ran."
+    }
+  },
+  {
+    "name": "test: mark accepted",
+    "method": "POST",
+    "path": "/api/scheduling/invites/15/accept",
+    "request": {},
+    "status": 200,
+    "response": {
+      "ok": true,
+      "message": "Marked accepted."
+    }
+  },
+  {
+    "name": "test: mark accepted error (not pending)",
+    "method": "POST",
+    "path": "/api/scheduling/invites/15/accept",
+    "request": {},
+    "status": 409,
+    "response": {
+      "error": "Only a live pending invite can be marked accepted."
+    }
+  },
+  {
+    "name": "edit client name",
+    "method": "PATCH",
+    "path": "/api/scheduling/shoots/3",
+    "request": {
+      "clientName": "The Moran Family"
+    },
+    "status": 200,
+    "response": {
+      "shoot": {
+        "id": 3,
+        "pipedriveDealId": "4102",
+        "pipedriveActivityId": "31000502",
+        "title": "Jr Eagles 16U full game",
+        "clientName": "Coach Pat Moran",
+        "clientNameOverride": "The Moran Family",
+        "displayClientName": "The Moran Family",
+        "location": "Wall Sports Arena, 1215 NJ-34, Wall Township, NJ 07719",
+        "lat": 40.1709,
+        "lng": -74.0817,
+        "shootAt": "2026-12-04T16:00:00.000Z",
+        "durationMinutes": 120,
+        "status": "pending",
+        "confirmedVideographerId": null,
+        "driveFolderId": "",
+        "driveFolderUrl": "",
+        "driveError": "",
+        "notes": "",
+        "queueEnabled": false,
+        "createdAt": "2026-11-21T01:48:38.827Z",
+        "updatedAt": "2026-12-01T01:49:13.269Z"
+      }
+    }
+  },
+  {
+    "name": "edit notes",
+    "method": "PATCH",
+    "path": "/api/scheduling/shoots/3",
+    "request": {
+      "notes": "Bring a tripod."
+    },
+    "status": 200,
+    "response": {
+      "shoot": {
+        "id": 3,
+        "pipedriveDealId": "4102",
+        "pipedriveActivityId": "31000502",
+        "title": "Jr Eagles 16U full game",
+        "clientName": "Coach Pat Moran",
+        "clientNameOverride": "The Moran Family",
+        "displayClientName": "The Moran Family",
+        "location": "Wall Sports Arena, 1215 NJ-34, Wall Township, NJ 07719",
+        "lat": 40.1709,
+        "lng": -74.0817,
+        "shootAt": "2026-12-04T16:00:00.000Z",
+        "durationMinutes": 120,
+        "status": "pending",
+        "confirmedVideographerId": null,
+        "driveFolderId": "",
+        "driveFolderUrl": "",
+        "driveError": "",
+        "notes": "Bring a tripod.",
+        "queueEnabled": false,
+        "createdAt": "2026-11-21T01:48:38.827Z",
+        "updatedAt": "2026-12-01T01:49:13.313Z"
+      }
+    }
+  },
+  {
+    "name": "edit details",
+    "method": "PATCH",
+    "path": "/api/scheduling/shoots/3",
+    "request": {
+      "title": "Jr Eagles 16U \u2014 semis",
+      "location": "Wall Sports Arena, 1215 NJ-34, Wall Township, NJ 07719",
+      "shootAt": "2026-12-04T16:00:00.000Z",
+      "durationMinutes": 150,
+      "lat": "40.1709",
+      "lng": "-74.0817"
+    },
+    "status": 200,
+    "response": {
+      "shoot": {
+        "id": 3,
+        "pipedriveDealId": "4102",
+        "pipedriveActivityId": "31000502",
+        "title": "Jr Eagles 16U \u2014 semis",
+        "clientName": "Coach Pat Moran",
+        "clientNameOverride": "The Moran Family",
+        "displayClientName": "The Moran Family",
+        "location": "Wall Sports Arena, 1215 NJ-34, Wall Township, NJ 07719",
+        "lat": 40.1709,
+        "lng": -74.0817,
+        "shootAt": "2026-12-04T16:00:00.000Z",
+        "durationMinutes": 150,
+        "status": "pending",
+        "confirmedVideographerId": null,
+        "driveFolderId": "",
+        "driveFolderUrl": "",
+        "driveError": "",
+        "notes": "Bring a tripod.",
+        "queueEnabled": false,
+        "createdAt": "2026-11-21T01:48:38.827Z",
+        "updatedAt": "2026-12-01T01:49:13.342Z"
+      }
+    }
+  },
+  {
+    "name": "cancel shoot",
+    "method": "PATCH",
+    "path": "/api/scheduling/shoots/3",
+    "request": {
+      "status": "cancelled"
+    },
+    "status": 200,
+    "response": {
+      "shoot": {
+        "id": 3,
+        "pipedriveDealId": "4102",
+        "pipedriveActivityId": "31000502",
+        "title": "Jr Eagles 16U \u2014 semis",
+        "clientName": "Coach Pat Moran",
+        "clientNameOverride": "The Moran Family",
+        "displayClientName": "The Moran Family",
+        "location": "Wall Sports Arena, 1215 NJ-34, Wall Township, NJ 07719",
+        "lat": 40.1709,
+        "lng": -74.0817,
+        "shootAt": "2026-12-04T16:00:00.000Z",
+        "durationMinutes": 150,
+        "status": "cancelled",
+        "confirmedVideographerId": null,
+        "driveFolderId": "",
+        "driveFolderUrl": "",
+        "driveError": "",
+        "notes": "Bring a tripod.",
+        "queueEnabled": false,
+        "createdAt": "2026-11-21T01:48:38.827Z",
+        "updatedAt": "2026-12-01T01:49:13.382Z"
+      }
+    }
+  },
+  {
+    "name": "reopen shoot",
+    "method": "PATCH",
+    "path": "/api/scheduling/shoots/3",
+    "request": {
+      "status": "pending"
+    },
+    "status": 200,
+    "response": {
+      "shoot": {
+        "id": 3,
+        "pipedriveDealId": "4102",
+        "pipedriveActivityId": "31000502",
+        "title": "Jr Eagles 16U \u2014 semis",
+        "clientName": "Coach Pat Moran",
+        "clientNameOverride": "The Moran Family",
+        "displayClientName": "The Moran Family",
+        "location": "Wall Sports Arena, 1215 NJ-34, Wall Township, NJ 07719",
+        "lat": 40.1709,
+        "lng": -74.0817,
+        "shootAt": "2026-12-04T16:00:00.000Z",
+        "durationMinutes": 150,
+        "status": "pending",
+        "confirmedVideographerId": null,
+        "driveFolderId": "",
+        "driveFolderUrl": "",
+        "driveError": "",
+        "notes": "Bring a tripod.",
+        "queueEnabled": false,
+        "createdAt": "2026-11-21T01:48:38.827Z",
+        "updatedAt": "2026-12-01T01:49:13.422Z"
+      }
+    }
+  },
+  {
+    "name": "create shoot by hand",
+    "method": "POST",
+    "path": "/api/scheduling/shoots",
+    "request": {
+      "title": "Test shoot",
+      "clientName": "Pat Lee",
+      "location": "Hollydell Ice Arena, Sewell, NJ",
+      "shootAt": "2026-12-12T23:00:00.000Z",
+      "durationMinutes": "90",
+      "notes": "",
+      "lat": "39.7461",
+      "lng": "-75.0782"
+    },
+    "status": 200,
+    "response": {
+      "shoot": {
+        "id": 16,
+        "pipedriveDealId": null,
+        "pipedriveActivityId": null,
+        "title": "Test shoot",
+        "clientName": "Pat Lee",
+        "clientNameOverride": "",
+        "displayClientName": "Pat Lee",
+        "location": "Hollydell Ice Arena, Sewell, NJ",
+        "lat": 39.7461,
+        "lng": -75.0782,
+        "shootAt": "2026-12-12T23:00:00.000Z",
+        "durationMinutes": 90,
+        "status": "pending",
+        "confirmedVideographerId": null,
+        "driveFolderId": "",
+        "driveFolderUrl": "",
+        "driveError": "",
+        "notes": "",
+        "queueEnabled": false,
+        "createdAt": "2026-12-01T01:49:13.462Z",
+        "updatedAt": "2026-12-01T01:49:13.462Z"
+      }
+    }
+  },
+  {
+    "name": "delete shoot (admin)",
+    "method": "DELETE",
+    "path": "/api/scheduling/shoots/16",
+    "request": null,
+    "status": 200,
+    "response": {
+      "ok": true
+    }
+  },
+  {
+    "name": "add videographer",
+    "method": "POST",
+    "path": "/api/scheduling/videographers",
+    "request": {
+      "name": "Casey Test",
+      "email": "casey@example.com",
+      "phone": "+15550109999",
+      "rating": "4.2",
+      "state": "NJ",
+      "city": "Camden",
+      "address": "",
+      "lat": "39.9259",
+      "lng": "-75.1196",
+      "notes": "",
+      "active": true,
+      "serviceStates": [
+        "NJ",
+        "PA"
+      ],
+      "geocode": false
+    },
+    "status": 200,
+    "response": {
+      "videographer": {
+        "id": 14,
+        "name": "Casey Test",
+        "email": "casey@example.com",
+        "phone": "+15550109999",
+        "state": "NJ",
+        "city": "Camden",
+        "address": "",
+        "lat": 39.9259,
+        "lng": -75.1196,
+        "rating": 4.2,
+        "active": true,
+        "notes": "",
+        "createdAt": "2026-12-01T01:49:13.550Z",
+        "serviceStates": [
+          "NJ",
+          "PA"
+        ]
+      }
+    }
+  },
+  {
+    "name": "edit videographer",
+    "method": "PATCH",
+    "path": "/api/scheduling/videographers/14",
+    "request": {
+      "rating": "4.4",
+      "serviceStates": [
+        "NJ"
+      ],
+      "active": false
+    },
+    "status": 200,
+    "response": {
+      "videographer": {
+        "id": 14,
+        "name": "Casey Test",
+        "email": "casey@example.com",
+        "phone": "+15550109999",
+        "state": "NJ",
+        "city": "Camden",
+        "address": "",
+        "lat": 39.9259,
+        "lng": -75.1196,
+        "rating": 4.4,
+        "active": false,
+        "notes": "",
+        "createdAt": "2026-12-01T01:49:13.550Z",
+        "serviceStates": [
+          "NJ"
+        ]
+      }
+    }
+  },
+  {
+    "name": "delete videographer (admin)",
+    "method": "DELETE",
+    "path": "/api/scheduling/videographers/14",
+    "request": null,
+    "status": 200,
+    "response": {
+      "ok": true
+    }
+  },
+  {
+    "name": "add editor",
+    "method": "POST",
+    "path": "/api/scheduling/editors",
+    "request": {
+      "name": "Drew Test",
+      "email": "drew@example.com",
+      "clickupUserId": "81234599",
+      "maxActiveJobs": "3",
+      "notes": "",
+      "active": true,
+      "ranks": [
+        {
+          "videoType": "Hype",
+          "rank": 3
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "editor": {
+        "id": 4,
+        "name": "Drew Test",
+        "email": "drew@example.com",
+        "clickupUserId": "81234599",
+        "maxActiveJobs": 3,
+        "active": true,
+        "notes": "",
+        "createdAt": "2026-12-01T01:49:14.204Z"
+      }
+    }
+  },
+  {
+    "name": "edit editor",
+    "method": "PATCH",
+    "path": "/api/scheduling/editors/4",
+    "request": {
+      "maxActiveJobs": "4",
+      "ranks": [
+        {
+          "videoType": "Hype",
+          "rank": 3
+        },
+        {
+          "videoType": "Highlight",
+          "rank": 3
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "editor": {
+        "id": 4,
+        "name": "Drew Test",
+        "email": "drew@example.com",
+        "clickupUserId": "81234599",
+        "maxActiveJobs": 4,
+        "active": true,
+        "notes": "",
+        "createdAt": "2026-12-01T01:49:14.204Z"
+      }
+    }
+  },
+  {
+    "name": "delete editor (admin)",
+    "method": "DELETE",
+    "path": "/api/scheduling/editors/4",
+    "request": null,
+    "status": 200,
+    "response": {
+      "ok": true
+    }
+  },
+  {
+    "name": "edit job: assign",
+    "method": "PATCH",
+    "path": "/api/scheduling/edit-jobs/4",
+    "request": {
+      "action": "assign",
+      "editorId": 3
+    },
+    "status": 200,
+    "response": {
+      "ok": true,
+      "message": "Edit job reassigned.",
+      "job": {
+        "id": 4,
+        "pipedriveDealId": "4212",
+        "pipedriveActivityId": "31000518",
+        "title": "Leo Marchetti recruiting video",
+        "videoType": "Recruiting",
+        "dueAt": "2026-12-13T22:00:00.000Z",
+        "durationMinutes": 0,
+        "status": "created",
+        "assignedEditorId": 3,
+        "clickupTaskId": "fake-clickup-00cf2faa5175",
+        "clickupError": "",
+        "clickupSyncedAt": "2026-12-01T01:49:15.454Z",
+        "activeJobCountAtAssignment": 0,
+        "selectionReason": "Recruiting editor rankings are checked in rank order.\nSkipped #1 Morgan Diaz: 4/4 active jobs.\nSkipped #2 Riley Chen: 5/5 active jobs.\nNo editor was selected because every ranked editor is at capacity or unavailable.\nReassigned to Jamie Foster in Studio.",
+        "notes": "",
+        "createdAt": "2026-12-01T01:48:39.044Z",
+        "updatedAt": "2026-12-01T01:49:15.454Z"
+      }
+    }
+  },
+  {
+    "name": "edit job: retry clickup",
+    "method": "PATCH",
+    "path": "/api/scheduling/edit-jobs/3",
+    "request": {
+      "action": "retry_clickup"
+    },
+    "status": 200,
+    "response": {
+      "ok": true,
+      "message": "ClickUp task created.",
+      "job": {
+        "id": 3,
+        "pipedriveDealId": "4204",
+        "pipedriveActivityId": "31000517",
+        "title": "Jr Titans 14U hype video",
+        "videoType": "Hype",
+        "dueAt": "2026-12-05T22:00:00.000Z",
+        "durationMinutes": 0,
+        "status": "created",
+        "assignedEditorId": 3,
+        "clickupTaskId": "fake-clickup-e0c08f0fd77c",
+        "clickupError": "",
+        "clickupSyncedAt": "2026-12-01T01:49:15.504Z",
+        "activeJobCountAtAssignment": 2,
+        "selectionReason": "Hype editor rankings are checked in rank order.\nSelected #1 Jamie Foster: 0/3 active jobs.",
+        "notes": "",
+        "createdAt": "2026-12-01T01:48:39.036Z",
+        "updatedAt": "2026-12-01T01:49:15.504Z"
+      }
+    }
+  },
+  {
+    "name": "edit job: cancel",
+    "method": "PATCH",
+    "path": "/api/scheduling/edit-jobs/4",
+    "request": {
+      "action": "cancel"
+    },
+    "status": 200,
+    "response": {
+      "ok": true,
+      "message": "Edit job cancelled.",
+      "job": {
+        "id": 4,
+        "pipedriveDealId": "4212",
+        "pipedriveActivityId": "31000518",
+        "title": "Leo Marchetti recruiting video",
+        "videoType": "Recruiting",
+        "dueAt": "2026-12-13T22:00:00.000Z",
+        "durationMinutes": 0,
+        "status": "cancelled",
+        "assignedEditorId": 3,
+        "clickupTaskId": "fake-clickup-00cf2faa5175",
+        "clickupError": "",
+        "clickupSyncedAt": "2026-12-01T01:49:15.454Z",
+        "activeJobCountAtAssignment": 0,
+        "selectionReason": "Recruiting editor rankings are checked in rank order.\nSkipped #1 Morgan Diaz: 4/4 active jobs.\nSkipped #2 Riley Chen: 5/5 active jobs.\nNo editor was selected because every ranked editor is at capacity or unavailable.\nReassigned to Jamie Foster in Studio.",
+        "notes": "",
+        "createdAt": "2026-12-01T01:48:39.044Z",
+        "updatedAt": "2026-12-01T01:49:15.530Z"
+      }
+    }
+  },
+  {
+    "name": "save settings (admin)",
+    "method": "PATCH",
+    "path": "/api/scheduling/manage",
+    "request": {
+      "scorePenaltyPerMinute": "0.012",
+      "maxDriveMinutes": "170",
+      "escalationHours": "24",
+      "sameStateOnly": true,
+      "activityTypeFilter": "Shoot Booking",
+      "editActivityTypeFilter": "Recruiting Highlight Video,Hype Video,Highlight Recap",
+      "editSubjectFilter": ""
+    },
+    "status": 200,
+    "response": {
+      "settings": {
+        "scorePenaltyPerMinute": 0.012,
+        "maxDriveMinutes": 170,
+        "escalationHours": 24,
+        "sameStateOnly": true,
+        "activityTypeFilter": "Shoot Booking",
+        "editActivityTypeFilter": "Recruiting Highlight Video,Hype Video,Highlight Recap",
+        "editSubjectFilter": "",
+        "updatedAt": "2026-12-01T01:49:15.558Z"
+      }
+    }
+  },
+  {
+    "name": "dismiss needs-attention item",
+    "method": "POST",
+    "path": "/api/scheduling/events/5",
+    "request": {},
+    "status": 200,
+    "response": {
+      "ok": true
+    }
+  },
+  {
+    "name": "check replies now",
+    "method": "POST",
+    "path": "/api/scheduling/automation",
+    "request": {},
+    "status": 200,
+    "response": {
+      "status": "ran",
+      "poll": {
+        "checked": 6,
+        "accepted": 0,
+        "declined": 0,
+        "escalated": 1,
+        "retried": 0
+      },
+      "names": 0,
+      "reminders": null,
+      "reconcile": null
+    }
+  },
+  {
+    "name": "retry facebook lead",
+    "method": "POST",
+    "path": "/api/scheduling/leads/120342887766/retry",
+    "request": {},
+    "status": 200,
+    "response": {
+      "ok": false,
+      "message": "Still failing: FACEBOOK_PAGE_ACCESS_TOKEN is not set"
+    }
+  }
+]

@@ -12,13 +12,16 @@ Flow:
 """
 import logging
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone as dt_timezone
+from html import escape
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from .models import Videographer, Shoot, Invite, SchedulingSettings
 from .geocode import geocode, geocode_with_fallback
 from . import notify
+from .errors import SchedulingError
+from .events import record_event, resolve_shoot_events
 from .scoring import rank_for_shoot
 from .calendar_client import get_client
 from .drive_client import get_drive_client
@@ -306,9 +309,11 @@ def handle_new_shoot(
     prefilled_state: str | None = None,
     location_city: str | None = None,
     location_street: str | None = None,
+    client_name: str = "",
 ) -> Shoot:
     """
-    Called by the Pipedrive webhook. Idempotent on pipedrive_activity_id
+    Called by the Pipedrive webhook (and by the Studio API for a shoot added by hand,
+    with no Pipedrive ids). Idempotent on pipedrive_activity_id
     (each Pipedrive activity = one shoot; a single deal can have multiple shoots).
     """
     # Dedupe by activity_id — the actual unique key
@@ -332,7 +337,7 @@ def handle_new_shoot(
                 pipedrive_deal_id=pipedrive_deal_id, pipedrive_activity_id=pipedrive_activity_id,
                 title=title, location=location,
                 shoot_datetime=shoot_datetime, duration_minutes=duration_minutes,
-                notes=notes, status="failed",
+                notes=notes, status="failed", client_name=client_name,
             )
             return shoot
         (lat, lng), used = result
@@ -346,7 +351,7 @@ def handle_new_shoot(
         pipedrive_deal_id=pipedrive_deal_id, pipedrive_activity_id=pipedrive_activity_id,
         title=title, location=location,
         lat=lat, lng=lng, shoot_datetime=shoot_datetime, duration_minutes=duration_minutes,
-        notes=notes, status="pending",
+        notes=notes, status="pending", client_name=client_name,
     )
 
     # Rankings are suggestions only. A new shoot creates neither a queue nor a
@@ -410,19 +415,22 @@ def _send_invite(shoot: Shoot, rank: int, reuse_event_id: str | None = None) -> 
     return invite
 
 
-def check_and_escalate(invite_id: int) -> None:
+def check_and_escalate(invite_id: int) -> str | None:
     """
     Runs when an invite's deadline passes. Unqueued invites remain active and
     notify the owner; an enabled manual queue progresses to its next member.
+
+    Returns what happened: "accepted", "declined", "moved" (queue advanced),
+    "notified" (owner told), "already_notified", or None (nothing to do).
     """
     try:
         invite = Invite.objects.select_related("shoot", "videographer").get(id=invite_id)
     except Invite.DoesNotExist:
-        return
+        return None
 
     if invite.status != "pending":
         logger.info("Escalation check: invite %s is %s, skipping", invite.id, invite.status)
-        return
+        return None
 
     cal = get_client()
     status = cal.get_attendee_status(invite.google_event_id, invite.videographer.email)
@@ -430,17 +438,18 @@ def check_and_escalate(invite_id: int) -> None:
 
     if status == "accepted":
         _mark_accepted(invite)
-        return
+        return "accepted"
 
     if status == "declined":
         _handle_decline(invite, cal)
-    elif invite.shoot.queue_enabled and _next_available_invite(invite.shoot, invite.rank):
+        return "declined"
+    if invite.shoot.queue_enabled and _next_available_invite(invite.shoot, invite.rank):
         _move_event_to_next_invite(invite, cal, "expired")
-    else:
-        _notify_deadline(invite)
+        return "moved"
+    return "notified" if _notify_deadline(invite) else "already_notified"
 
 
-def poll_all_pending_invites() -> None:
+def poll_all_pending_invites() -> dict:
     """
     Runs every few minutes. Looks at:
       - PENDING invites (videographer hasn't responded yet)
@@ -455,8 +464,12 @@ def poll_all_pending_invites() -> None:
       accepted   -> nothing (still good)
       declined   -> reset shoot to pending, recover the next available videographer
       needsAction-> nothing (treat as still accepted until they explicitly decline)
+
+    Returns and saves (SchedulerState "poll") the run's counts:
+    {at, checked, accepted, declined, escalated, retried}.
     """
     now = timezone.now()
+    result = {"checked": 0, "accepted": 0, "declined": 0, "escalated": 0, "retried": 0}
     # A failed Calendar create has no event ID, so it is invisible to the
     # response-status poll below. Only retry records with an actual failure;
     # normal unsent manual-queue entries must never be sent by the poller.
@@ -476,6 +489,7 @@ def poll_all_pending_invites() -> None:
         logger.warning("Retrying Calendar invite %s after prior failure: %s", invite.id, invite.calendar_error)
         _send_invite(invite.shoot, rank=invite.rank)
         retried_shoot_ids.add(invite.shoot_id)
+        result["retried"] += 1
 
     # Anything we still care about: pending OR accepted, and shoot hasn't started
     invites = (Invite.objects
@@ -491,17 +505,26 @@ def poll_all_pending_invites() -> None:
         except Exception as e:
             logger.exception("poll: failed to read status for invite %s: %s", invite.id, e)
             continue
+        result["checked"] += 1
 
         # --- Pending invite paths ---
         if invite.status == "pending":
             if status == "accepted":
                 logger.info("poll: invite %s ACCEPTED by %s", invite.id, invite.videographer.email)
                 _mark_accepted(invite)
+                result["accepted"] += 1
             elif status == "declined":
                 logger.info("poll: invite %s DECLINED by %s", invite.id, invite.videographer.email)
                 _handle_decline(invite, cal)
+                result["declined"] += 1
             elif timezone.now() >= invite.expires_at:
-                check_and_escalate(invite.id)
+                did = check_and_escalate(invite.id)
+                if did in {"moved", "notified"}:
+                    result["escalated"] += 1
+                elif did == "accepted":
+                    result["accepted"] += 1
+                elif did == "declined":
+                    result["declined"] += 1
 
         # --- Accepted invite paths (watch for reversals) ---
         elif invite.status == "accepted":
@@ -511,11 +534,17 @@ def poll_all_pending_invites() -> None:
                     invite.id, invite.videographer.email,
                 )
                 _handle_post_acceptance_decline(invite, cal)
+                result["declined"] += 1
             else:
                 # Retry a transient Drive error without sending a duplicate share.
                 _ensure_drive_folder_shared(invite)
 
-    _record_late_acceptances(cal, now)
+    result["accepted"] += _record_late_acceptances(cal, now)
+
+    from .events import set_state
+    record = {"at": now.astimezone(dt_timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.") + f"{now.microsecond // 1000:03d}Z", **result}
+    set_state("poll", record)
+    return record
 
 
 # How long after a shoot starts we still look for a "yes" on its invite. Videographers
@@ -523,7 +552,7 @@ def poll_all_pending_invites() -> None:
 LATE_ACCEPT_WINDOW = timedelta(days=3)
 
 
-def _record_late_acceptances(cal, now) -> None:
+def _record_late_acceptances(cal, now) -> int:
     """Confirm shoots that already started whose invite was accepted after the start time.
 
     Only an acceptance counts here: a decline or no answer after the start changes nothing,
@@ -551,17 +580,19 @@ def _record_late_acceptances(cal, now) -> None:
             logger.info("poll: invite %s ACCEPTED by %s after the shoot started", invite.id, invite.videographer.email)
             _mark_accepted(invite)
             confirmed.add(invite.shoot_id)
+    return len(confirmed)
 
 
-def _notify_deadline(invite: Invite) -> None:
+def _notify_deadline(invite: Invite) -> bool:
     if invite.deadline_notified_at:
-        return
+        return False
     invite.deadline_notified_at = timezone.now()
     invite.save(update_fields=["deadline_notified_at"])
     notify.booking_needed(
         invite.shoot,
         f"{invite.videographer.name} has not responded by their {invite.queue_wait_hours}-hour booking deadline. Their Calendar invite remains active until you send it to someone else.",
     )
+    return True
 
 
 def _handle_decline(invite: Invite, cal) -> None:
@@ -657,6 +688,8 @@ def manual_send_to_videographer(shoot: Shoot, videographer: Videographer) -> Inv
         shoot.status = "pending"
         shoot.confirmed_videographer = None
         shoot.save(update_fields=["status", "confirmed_videographer"])
+        # The owner acted on this shoot: its "needs attention" items are done.
+        resolve_shoot_events(shoot)
 
     return _send_invite(shoot, rank=active_position, reuse_event_id=event_id)
 
@@ -803,7 +836,176 @@ def _mark_accepted(invite: Invite) -> None:
         other.status = "cancelled"
         other.save(update_fields=["status"])
 
+    resolve_shoot_events(invite.shoot_id)
+    record_event("confirmed", f"Confirmed with {invite.videographer.name}.", invite.shoot_id)
+
     _ensure_drive_folder_shared(invite)
 
     logger.info("Shoot %s confirmed with %s", invite.shoot.id, invite.videographer.name)
-    # TODO: notify owner
+
+
+# --- owner actions shared by the Django pages and the Studio API ---
+
+def build_invite_notes(description_type: str | None, fields: dict, notes: str | None) -> str | None:
+    """The Calendar invite notes from the chosen shoot-description template.
+
+    description_type: "individual" | "full_game" | anything else (custom: `notes` is used as is).
+    fields: for, location, player_info, team_info, rink, requirements, requests.
+    Returns None when nothing should change (no template and no notes given).
+    """
+    if description_type not in {"individual", "full_game"}:
+        return notes
+    get = lambda key: str(fields.get(key) or "")  # noqa: E731
+    if description_type == "individual":
+        rows = [
+            ("For", get("for")),
+            ("Location", get("location")),
+            ("Shoot type", "Individual Video"),
+            ("Player info", get("player_info")),
+            ("Rink", get("rink")),
+            ("Requirements", get("requirements")),
+            ("Specific requests", get("requests")),
+        ]
+    else:
+        rows = [
+            ("For", get("for")),
+            ("Location", get("location")),
+            ("Shoot type", "Full game video"),
+            ("Team Info", get("team_info")),
+            ("Rink", get("rink")),
+            ("Requirements", get("requirements")),
+            ("Specific requests", get("requests")),
+        ]
+    return "\n\n".join(
+        f"<strong>{escape(label)}:</strong> {escape(value.strip())}"
+        for label, value in rows
+        if value.strip()
+    )
+
+
+def cancel_shoot(shoot: Shoot, reason: str = "Shoot cancelled in Studio.") -> Shoot:
+    """Cancel a shoot from a UI (any status): every live (pending/accepted) invite's Calendar
+    event is withdrawn and the invite marked cancelled; open "needs attention" items are resolved.
+
+    Sent invites keep their event id as history (as a Pipedrive delete does), with the time they
+    were withdrawn in responded_at; queued entries that were never sent just become cancelled.
+    """
+    with transaction.atomic():
+        shoot = Shoot.objects.select_for_update().get(id=shoot.id)
+        cal = None
+        now = timezone.now()
+        for inv in shoot.invites.filter(status__in=["pending", "accepted"]):
+            fields = ["status"]
+            if inv.google_event_id:
+                cal = cal or get_client()
+                try:
+                    cal.cancel_event(inv.google_event_id)
+                except Exception:
+                    logger.exception("Could not withdraw Calendar event %s for invite %s", inv.google_event_id, inv.id)
+                inv.responded_at = now
+                fields.append("responded_at")
+            inv.status = "cancelled"
+            inv.save(update_fields=fields)
+        shoot.status = "cancelled"
+        shoot.save(update_fields=["status", "updated_at"])
+        resolve_shoot_events(shoot)
+        record_event("cancelled", reason, shoot)
+    return shoot
+
+
+def reopen_shoot(shoot: Shoot, reason: str = "Shoot reopened in Studio.") -> Shoot:
+    """Bring a cancelled shoot back to pending (nobody confirmed, nobody contacted)."""
+    if shoot.status != "cancelled":
+        return shoot
+    shoot.status = "pending"
+    shoot.confirmed_videographer = None
+    shoot.save(update_fields=["status", "confirmed_videographer", "updated_at"])
+    record_event("reopened", reason, shoot)
+    return shoot
+
+
+def delete_shoot(shoot: Shoot) -> None:
+    """Withdraw live invites (cancel first), then delete. Pending text reminders stop (the ledger keeps history)."""
+    from .models import ShootReminder
+    if shoot.status != "cancelled":
+        cancel_shoot(shoot)
+    shoot_id = shoot.id
+    shoot.delete()
+    ShootReminder.objects.filter(source_shoot_id=shoot_id, status="pending").update(
+        status="cancelled", reason="source_deleted", updated_at=timezone.now())
+
+
+_UNSET = object()
+
+
+def update_shoot_details(
+    shoot: Shoot,
+    *,
+    title: str | None = None,
+    location: str | None = None,
+    shoot_datetime: datetime | None = None,
+    duration_minutes: int | None = None,
+    notes: str | None = None,
+    lat=_UNSET,
+    lng=_UNSET,
+    client_name: str | None = None,
+    studio_edit: bool = False,
+) -> Shoot:
+    """Edit a shoot's details by hand. A new place without new coordinates is geocoded again
+    (stale coordinates would rank the wrong people). Live invites are not touched."""
+    from .client_names import set_client_name_override
+    changed_labels = []
+    fields = []
+    if client_name is not None:
+        set_client_name_override(shoot, client_name)
+    if notes is not None and notes != shoot.notes:
+        shoot.notes = notes
+        fields.append("notes")
+    if shoot_datetime is not None and shoot_datetime != shoot.shoot_datetime:
+        shoot.shoot_datetime = shoot_datetime
+        fields.append("shoot_datetime")
+        changed_labels.append("date/time")
+    if location is not None and location != shoot.location:
+        shoot.location = location
+        fields.append("location")
+        changed_labels.append("place")
+        if lat is _UNSET and lng is _UNSET:
+            found = geocode_with_fallback(_geocode_candidates(location, None, None, None))
+            lat, lng = found[0] if found else (None, None)
+    if title is not None and title != shoot.title:
+        shoot.title = title
+        fields.append("title")
+        changed_labels.append("title")
+    if duration_minutes is not None and duration_minutes != shoot.duration_minutes:
+        shoot.duration_minutes = duration_minutes
+        fields.append("duration_minutes")
+    if lat is not _UNSET and lat != shoot.lat:
+        shoot.lat = lat
+        fields.append("lat")
+    if lng is not _UNSET and lng != shoot.lng:
+        shoot.lng = lng
+        fields.append("lng")
+    if fields:
+        shoot.save(update_fields=[*fields, "updated_at"])
+    if studio_edit and changed_labels:
+        record_event("studio_edit", f"Changed in Studio: {', '.join(changed_labels)}.", shoot)
+    return shoot
+
+
+def remove_from_queue(invite: Invite) -> None:
+    """Take someone off a shoot's manual queue: only entries that were never sent (sent history stays)."""
+    with transaction.atomic():
+        invite = Invite.objects.select_for_update().select_related("shoot").get(id=invite.id)
+        if invite.google_event_id or invite.responded_at or invite.status not in {"pending", "cancelled"}:
+            raise SchedulingError(400, "Only queued people who were never sent the invite can be removed.")
+        shoot = Shoot.objects.select_for_update().get(id=invite.shoot_id)
+        invite.delete()
+        rest = list(Invite.objects.filter(shoot=shoot).order_by("rank", "id"))
+        for rank, other in enumerate(rest):
+            if other.rank != rank:
+                other.rank = rank
+                other.save(update_fields=["rank"])
+        still_queued = any(i.status in {"pending", "cancelled"} and not i.google_event_id for i in rest)
+        if not still_queued and shoot.queue_enabled:
+            shoot.queue_enabled = False
+            shoot.save(update_fields=["queue_enabled", "updated_at"])

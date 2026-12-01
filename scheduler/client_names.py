@@ -45,6 +45,17 @@ def apply_client_name(shoot: Shoot, payload_activity: dict | None, *, source=Non
         Shoot.objects.filter(pk=shoot.pk).update(client_name=name)
 
 
+def set_client_name_override(shoot: Shoot, value: str) -> Shoot:
+    """Save a typed client name. Blank (or the Pipedrive name itself) clears the edit so the
+    Pipedrive name shows again. Used by the dashboard form and the Studio API."""
+    value = " ".join((value or "").split())[:255]
+    override = "" if value == shoot.client_name else value
+    if override != shoot.client_name_override:
+        shoot.client_name_override = override
+        shoot.save(update_fields=["client_name_override", "updated_at"])
+    return shoot
+
+
 def backfill_client_names(*, source=None, include_past: bool = False) -> tuple[int, int]:
     """Fill client_name on shoots that don't have one. Returns (checked, filled)."""
     qs = Shoot.objects.filter(client_name="").exclude(pipedrive_activity_id__isnull=True).exclude(pipedrive_activity_id="")

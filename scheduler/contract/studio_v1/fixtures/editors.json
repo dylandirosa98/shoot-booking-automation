@@ -1,0 +1,184 @@
+{
+    "stats": {
+        "editorsTotal": 3,
+        "editorsActive": 3,
+        "editJobsOpen": 2,
+        "editJobsFailed": 1
+    },
+    "trigger": [
+        "Recruiting Highlight Video",
+        "Hype Video",
+        "Highlight Recap"
+    ],
+    "editors": [
+        {
+            "id": 3,
+            "name": "Jamie Foster",
+            "email": "jamie@example.com",
+            "clickupUserId": null,
+            "maxActiveJobs": 3,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.811Z",
+            "ranks": [
+                {
+                    "id": 6,
+                    "editorId": 3,
+                    "videoType": "Hype",
+                    "rank": 1,
+                    "active": true,
+                    "notes": ""
+                }
+            ],
+            "activeJobCount": 0
+        },
+        {
+            "id": 2,
+            "name": "Morgan Diaz",
+            "email": "morgan@example.com",
+            "clickupUserId": "81234568",
+            "maxActiveJobs": 4,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.804Z",
+            "ranks": [
+                {
+                    "id": 5,
+                    "editorId": 2,
+                    "videoType": "Highlight",
+                    "rank": 2,
+                    "active": true,
+                    "notes": ""
+                },
+                {
+                    "id": 4,
+                    "editorId": 2,
+                    "videoType": "Hype",
+                    "rank": 2,
+                    "active": true,
+                    "notes": ""
+                },
+                {
+                    "id": 3,
+                    "editorId": 2,
+                    "videoType": "Recruiting",
+                    "rank": 1,
+                    "active": true,
+                    "notes": ""
+                }
+            ],
+            "activeJobCount": 1
+        },
+        {
+            "id": 1,
+            "name": "Riley Chen",
+            "email": "riley@example.com",
+            "clickupUserId": "81234567",
+            "maxActiveJobs": 5,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.796Z",
+            "ranks": [
+                {
+                    "id": 1,
+                    "editorId": 1,
+                    "videoType": "Highlight",
+                    "rank": 1,
+                    "active": true,
+                    "notes": ""
+                },
+                {
+                    "id": 2,
+                    "editorId": 1,
+                    "videoType": "Recruiting",
+                    "rank": 2,
+                    "active": true,
+                    "notes": ""
+                }
+            ],
+            "activeJobCount": 1
+        }
+    ],
+    "jobs": [
+        {
+            "id": 3,
+            "pipedriveDealId": "4204",
+            "pipedriveActivityId": "31000517",
+            "title": "Jr Titans 14U hype video",
+            "videoType": "Hype",
+            "dueAt": "2026-12-05T22:00:00.000Z",
+            "durationMinutes": 0,
+            "status": "clickup_failed",
+            "assignedEditorId": 3,
+            "clickupTaskId": "",
+            "clickupError": "Selected editor is missing a ClickUp user ID",
+            "clickupSyncedAt": null,
+            "activeJobCountAtAssignment": 2,
+            "selectionReason": "Hype editor rankings are checked in rank order.\nSelected #1 Jamie Foster: 0/3 active jobs.",
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:39.036Z",
+            "updatedAt": "2026-12-01T01:48:39.040Z",
+            "editorName": "Jamie Foster"
+        },
+        {
+            "id": 1,
+            "pipedriveDealId": "4206",
+            "pipedriveActivityId": "31000515",
+            "title": "Ellis Hartman recruiting video",
+            "videoType": "Recruiting",
+            "dueAt": "2026-12-07T22:00:00.000Z",
+            "durationMinutes": 0,
+            "status": "created",
+            "assignedEditorId": 2,
+            "clickupTaskId": "fake-clickup-3f9a1c2b7d10",
+            "clickupError": "",
+            "clickupSyncedAt": "2026-12-01T01:48:39.024Z",
+            "activeJobCountAtAssignment": 2,
+            "selectionReason": "Recruiting editor rankings are checked in rank order.\nSelected #1 Morgan Diaz: 2/4 active jobs.\nAvailable #2 Riley Chen: 1/5 active jobs.",
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:39.021Z",
+            "updatedAt": "2026-12-01T01:48:39.024Z",
+            "editorName": "Morgan Diaz"
+        },
+        {
+            "id": 2,
+            "pipedriveDealId": "4209",
+            "pipedriveActivityId": "31000516",
+            "title": "Ava Lindqvist highlight recap",
+            "videoType": "Highlight",
+            "dueAt": "2026-12-10T22:00:00.000Z",
+            "durationMinutes": 0,
+            "status": "updated",
+            "assignedEditorId": 1,
+            "clickupTaskId": "fake-clickup-81bd2e0c4a77",
+            "clickupError": "",
+            "clickupSyncedAt": null,
+            "activeJobCountAtAssignment": 2,
+            "selectionReason": "Highlight editor rankings are checked in rank order.\nSelected #1 Riley Chen: 1/5 active jobs.",
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:39.028Z",
+            "updatedAt": "2026-12-01T01:48:39.032Z",
+            "editorName": "Riley Chen"
+        },
+        {
+            "id": 4,
+            "pipedriveDealId": "4212",
+            "pipedriveActivityId": "31000518",
+            "title": "Leo Marchetti recruiting video",
+            "videoType": "Recruiting",
+            "dueAt": "2026-12-13T22:00:00.000Z",
+            "durationMinutes": 0,
+            "status": "failed",
+            "assignedEditorId": null,
+            "clickupTaskId": "",
+            "clickupError": "",
+            "clickupSyncedAt": null,
+            "activeJobCountAtAssignment": 0,
+            "selectionReason": "Recruiting editor rankings are checked in rank order.\nSkipped #1 Morgan Diaz: 4/4 active jobs.\nSkipped #2 Riley Chen: 5/5 active jobs.\nNo editor was selected because every ranked editor is at capacity or unavailable.",
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:39.044Z",
+            "updatedAt": "2026-12-01T01:48:39.044Z",
+            "editorName": null
+        }
+    ]
+}

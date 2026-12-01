@@ -8,7 +8,13 @@ logger = logging.getLogger(__name__)
 
 
 def booking_needed(shoot: Shoot, reason: str) -> bool:
-    """Tell the scheduler owner that a shoot needs a manual booking action."""
+    """Tell the scheduler owner that a shoot needs a manual booking action.
+
+    Also listed under "Needs attention" on both dashboards (Django and Studio) until it is
+    resolved by a manual send, a confirmation, a cancel, or dismissed.
+    """
+    from .events import record_event
+    record_event("booking_needed", reason, shoot)
     to = settings.NOTIFY_EMAIL or settings.GOOGLE_CALENDAR_OWNER_EMAIL
     if not to:
         logger.warning("No NOTIFY_EMAIL or owner email configured; skipping booking notification")

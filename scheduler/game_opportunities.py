@@ -1962,3 +1962,92 @@ def load_saved_report() -> dict:
         },
         "days": [],
     }
+
+
+def filter_report_days(report: dict, *, date: str = "", rink: str = "", filter_mode: str = "all", q: str = ""):
+    """The saved report's days filtered like the /opportunities/ page (?date, ?rink, ?filter, ?q).
+
+    Returns (days, all_rinks, all_dates) where all_dates is [(date, label), ...].
+    Used by the Django page and the Studio API.
+    """
+    all_days = report.get("days") or []
+    all_rinks = sorted({rk for d in all_days for rk in (d.get("rinks") or []) if rk})
+    all_dates = [(d["date"], d.get("date_label") or d["date"]) for d in all_days]
+
+    selected_date = (date or "").strip()
+    selected_rink = (rink or "").strip()
+    filter_mode = (filter_mode or "all").strip()
+    search_q = (q or "").strip().lower()
+
+    filtered_days = []
+    for day in all_days:
+        if selected_date and day.get("date") != selected_date:
+            continue
+        if selected_rink and selected_rink not in (day.get("rinks") or []):
+            continue
+
+        shoots = [
+            s for s in (day.get("shoots") or [])
+            if not selected_rink or s.get("rink") == selected_rink
+        ]
+        games = [
+            g for g in (day.get("games") or [])
+            if not selected_rink or g.get("rink") == selected_rink
+        ]
+        teams = [
+            t for t in (day.get("teams") or [])
+            if not selected_rink or t.get("rink") == selected_rink
+        ]
+        direct_matches = [
+            m for m in (day.get("direct_matches") or [])
+            if not selected_rink or m.get("rink") == selected_rink
+        ]
+        maybe_matches = [
+            m for m in (day.get("maybe_matches") or [])
+            if not selected_rink or m.get("rink") == selected_rink
+        ]
+
+        if filter_mode == "open_deals":
+            direct_matches = [m for m in direct_matches if m.get("crm_status") == "open"]
+            maybe_matches = [m for m in maybe_matches if m.get("crm_status") == "open"]
+
+        if search_q:
+            games = [
+                g for g in games
+                if search_q in (
+                    f"{g.get('away', '')} {g.get('home', '')} {g.get('rink', '')} {g.get('site', '')} {g.get('division', '')}"
+                ).lower()
+            ]
+            teams = [
+                t for t in teams
+                if search_q in (
+                    f"{t.get('name', '')} {t.get('club', '')} {t.get('rink', '')} {t.get('division', '')}"
+                ).lower()
+            ]
+            direct_matches = [
+                m for m in direct_matches
+                if search_q in (
+                    f"{m.get('crm_title', '')} {m.get('crm_person', '')} {m.get('team', '')} {m.get('club', '')} {m.get('rink', '')} {m.get('evidence', '')}"
+                ).lower()
+            ]
+            maybe_matches = [
+                m for m in maybe_matches
+                if search_q in (
+                    f"{m.get('crm_title', '')} {m.get('crm_person', '')} {m.get('team', '')} {m.get('club', '')} {m.get('rink', '')} {m.get('evidence', '')}"
+                ).lower()
+            ]
+            if not (games or teams or direct_matches or maybe_matches):
+                continue
+
+        if filter_mode in {"with_matches", "open_deals"} and not (direct_matches or maybe_matches):
+            continue
+
+        filtered_days.append({
+            **day,
+            "shoots": shoots,
+            "games": games,
+            "teams": teams,
+            "direct_matches": direct_matches,
+            "maybe_matches": maybe_matches,
+        })
+    return filtered_days, all_rinks, all_dates

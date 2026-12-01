@@ -46,6 +46,7 @@ Cron Trigger, every 5 minutes ─> POST /internal/cron/... ┘                  
 | `PUBLIC_HOSTS` | unset | `scheduler.puckpromedia.com,…workers.dev` | allowed hosts + CSRF-trusted origins |
 | `BEHIND_HTTPS_PROXY` | `false` | `true` | trust `X-Forwarded-Proto` from the Worker; Secure cookies |
 | `DATABASE_URL=sqlite:///…` | Postgres | SQLite | WAL mode, `IMMEDIATE` transactions, 20 s busy timeout |
+| `STUDIO_API_SECRET` | unset | set when Studio → Schedule goes live | turns on the private JSON API `/api/studio/v1/` for PuckPro Studio (Bearer secret + `X-Studio-User`); unset = 503 |
 
 Also new: `/healthz`, the `copy_database` command, and `bootstrap_prod` no longer has a built-in default
 password (without `BOOTSTRAP_ADMIN_PASSWORD` a new admin gets no usable password).

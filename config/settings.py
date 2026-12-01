@@ -191,6 +191,11 @@ SHOOT_REMINDERS_VERIFIED_SENDER_NUMBER = os.getenv("SHOOT_REMINDERS_VERIFIED_SEN
 SHOOT_REMINDERS_SENDER_VERIFIED = os.getenv("SHOOT_REMINDERS_SENDER_VERIFIED", "false").lower() == "true"
 
 
+# PuckPro Studio → Schedule calls the private JSON API under /api/studio/v1/ with
+# "Authorization: Bearer <STUDIO_API_SECRET>". Unset = the API answers 503 (switched off).
+STUDIO_API_SECRET = os.getenv("STUDIO_API_SECRET", "").strip()
+
+
 # --- Timed jobs ---
 # "in-process" (default, Railway): APScheduler runs inside the web process (poll every 5 min + a
 #     one-off escalation job per invite).

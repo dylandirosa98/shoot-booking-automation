@@ -1,7 +1,6 @@
 import base64
 import hmac
 import json
-from html import escape
 import logging
 from datetime import datetime
 from django.conf import settings
@@ -148,11 +147,21 @@ def dashboard(request):
         s.current_invitee = next((invite for invite in reversed(sent) if invite.status == "pending"), None)
         s.prior_invitees = [invite for invite in sent if invite != s.current_invitee]
 
+    from .events import open_events
     return render(request, "dashboard.html", {
         "by_state": by_state,
         "shoots": shoots,
         "stats": stats,
+        "attention": list(open_events(20)),
     })
+
+
+@require_POST
+def resolve_attention_event(request, event_id):
+    """Dismiss one "Needs attention" item (the same list Studio → Schedule shows)."""
+    from .events import resolve_event
+    resolve_event(event_id)
+    return redirect("dashboard")
 
 
 def edits_dashboard(request):
@@ -271,12 +280,9 @@ def shoot_detail(request, shoot_id):
 def edit_client_name(request, shoot_id):
     """Save a dashboard edit of the client name. Blank (or the Pipedrive name
     itself) clears the edit so the Pipedrive name shows again."""
+    from .client_names import set_client_name_override
     shoot = get_object_or_404(Shoot, id=shoot_id)
-    value = " ".join((request.POST.get("client_name") or "").split())[:255]
-    override = "" if value == shoot.client_name else value
-    if override != shoot.client_name_override:
-        shoot.client_name_override = override
-        shoot.save(update_fields=["client_name_override", "updated_at"])
+    set_client_name_override(shoot, request.POST.get("client_name") or "")
     if request.headers.get("HX-Request"):
         return render(request, "_client_name_cell.html", {"shoot": shoot})
     return redirect(request.META.get("HTTP_REFERER") or "dashboard")
@@ -334,38 +340,18 @@ def add_queue_invite(request, shoot_id):
 
 def _invite_notes_from_post(request) -> str | None:
     """Build the invite notes from the selected shoot-description template."""
+    from .orchestrator import build_invite_notes
     description_type = request.POST.get("shoot_description_type")
     if description_type not in {"individual", "full_game", "custom"}:
         return request.POST.get("notes")
     if description_type == "custom":
         return request.POST.get("notes", "")
-
-    if description_type == "individual":
-        fields = [
-            ("For", request.POST.get("individual_for", "")),
-            ("Location", request.POST.get("individual_location", "")),
-            ("Shoot type", "Individual Video"),
-            ("Player info", request.POST.get("individual_player_info", "")),
-            ("Rink", request.POST.get("individual_rink", "")),
-            ("Requirements", request.POST.get("individual_requirements", "")),
-            ("Specific requests", request.POST.get("individual_requests", "")),
-        ]
-    else:
-        fields = [
-            ("For", request.POST.get("full_game_for", "")),
-            ("Location", request.POST.get("full_game_location", "")),
-            ("Shoot type", "Full game video"),
-            ("Team Info", request.POST.get("full_game_team_info", "")),
-            ("Rink", request.POST.get("full_game_rink", "")),
-            ("Requirements", request.POST.get("full_game_requirements", "")),
-            ("Specific requests", request.POST.get("full_game_requests", "")),
-        ]
-
-    return "\n\n".join(
-        f"<strong>{escape(label)}:</strong> {escape(value.strip())}"
-        for label, value in fields
-        if value.strip()
-    )
+    prefix = "individual" if description_type == "individual" else "full_game"
+    fields = {
+        key: request.POST.get(f"{prefix}_{key}", "")
+        for key in ("for", "location", "player_info", "team_info", "rink", "requirements", "requests")
+    }
+    return build_invite_notes(description_type, fields, None)
 
 
 @require_POST
@@ -781,89 +767,15 @@ def facebook_webhook(request):
 
 @staff_member_required(login_url="/admin/login/")
 def game_opportunities(request):
-    from .game_opportunities import load_saved_report
+    from .game_opportunities import filter_report_days, load_saved_report
 
     report = load_saved_report()
-    all_days = report.get("days") or []
-    all_rinks = sorted({rk for d in all_days for rk in (d.get("rinks") or []) if rk})
-    all_dates = [(d["date"], d.get("date_label") or d["date"]) for d in all_days]
-
     selected_date = (request.GET.get("date") or "").strip()
     selected_rink = (request.GET.get("rink") or "").strip()
     filter_mode = (request.GET.get("filter") or "all").strip()
-    search_q = (request.GET.get("q") or "").strip().lower()
-
-    filtered_days = []
-    for day in all_days:
-        if selected_date and day.get("date") != selected_date:
-            continue
-        if selected_rink and selected_rink not in (day.get("rinks") or []):
-            continue
-
-        shoots = [
-            s for s in (day.get("shoots") or [])
-            if not selected_rink or s.get("rink") == selected_rink
-        ]
-        games = [
-            g for g in (day.get("games") or [])
-            if not selected_rink or g.get("rink") == selected_rink
-        ]
-        teams = [
-            t for t in (day.get("teams") or [])
-            if not selected_rink or t.get("rink") == selected_rink
-        ]
-        direct_matches = [
-            m for m in (day.get("direct_matches") or [])
-            if not selected_rink or m.get("rink") == selected_rink
-        ]
-        maybe_matches = [
-            m for m in (day.get("maybe_matches") or [])
-            if not selected_rink or m.get("rink") == selected_rink
-        ]
-
-        if filter_mode == "open_deals":
-            direct_matches = [m for m in direct_matches if m.get("crm_status") == "open"]
-            maybe_matches = [m for m in maybe_matches if m.get("crm_status") == "open"]
-
-        if search_q:
-            games = [
-                g for g in games
-                if search_q in (
-                    f"{g.get('away', '')} {g.get('home', '')} {g.get('rink', '')} {g.get('site', '')} {g.get('division', '')}"
-                ).lower()
-            ]
-            teams = [
-                t for t in teams
-                if search_q in (
-                    f"{t.get('name', '')} {t.get('club', '')} {t.get('rink', '')} {t.get('division', '')}"
-                ).lower()
-            ]
-            direct_matches = [
-                m for m in direct_matches
-                if search_q in (
-                    f"{m.get('crm_title', '')} {m.get('crm_person', '')} {m.get('team', '')} {m.get('club', '')} {m.get('rink', '')} {m.get('evidence', '')}"
-                ).lower()
-            ]
-            maybe_matches = [
-                m for m in maybe_matches
-                if search_q in (
-                    f"{m.get('crm_title', '')} {m.get('crm_person', '')} {m.get('team', '')} {m.get('club', '')} {m.get('rink', '')} {m.get('evidence', '')}"
-                ).lower()
-            ]
-            if not (games or teams or direct_matches or maybe_matches):
-                continue
-
-        if filter_mode in {"with_matches", "open_deals"} and not (direct_matches or maybe_matches):
-            continue
-
-        filtered_days.append({
-            **day,
-            "shoots": shoots,
-            "games": games,
-            "teams": teams,
-            "direct_matches": direct_matches,
-            "maybe_matches": maybe_matches,
-        })
+    filtered_days, all_rinks, all_dates = filter_report_days(
+        report, date=selected_date, rink=selected_rink, filter_mode=filter_mode, q=request.GET.get("q") or "",
+    )
 
     return render(request, "game_opportunities.html", {
         "report": report,
@@ -968,14 +880,28 @@ def footage_feed(request):
         return JsonResponse({"error": "unauthorized"}, status=401)
 
     now = timezone.now()
-    shoots = (
-        Shoot.objects.filter(
-            shoot_datetime__gte=now - timedelta(days=FOOTAGE_FEED_PAST_DAYS),
-            shoot_datetime__lte=now + timedelta(days=FOOTAGE_FEED_FUTURE_DAYS),
+    raw_ids = (request.GET.get("ids") or "").strip()
+    if raw_ids:
+        # ?ids=1,2,3: only those shoots (any date), so Studio can mirror one changed shoot at once.
+        tokens = [tok.strip() for tok in raw_ids.split(",") if tok.strip()]
+        if not all(tok.isdigit() for tok in tokens):
+            return JsonResponse({"error": "ids must be comma-separated shoot ids"}, status=400)
+        if len(tokens) > 100:
+            return JsonResponse({"error": "at most 100 ids"}, status=400)
+        shoots = (
+            Shoot.objects.filter(pk__in=[int(tok) for tok in tokens])
+            .select_related("confirmed_videographer")
+            .order_by("shoot_datetime")
         )
-        .select_related("confirmed_videographer")
-        .order_by("shoot_datetime")[:3000]
-    )
+    else:
+        shoots = (
+            Shoot.objects.filter(
+                shoot_datetime__gte=now - timedelta(days=FOOTAGE_FEED_PAST_DAYS),
+                shoot_datetime__lte=now + timedelta(days=FOOTAGE_FEED_FUTURE_DAYS),
+            )
+            .select_related("confirmed_videographer")
+            .order_by("shoot_datetime")[:3000]
+        )
 
     def person(v):
         if not v:

@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.timezone import now as timezone_now
 
 NORTHEAST_STATE_CHOICES = [
     ("CT", "Connecticut"),
@@ -55,6 +56,7 @@ class SchedulingSettings(models.Model):
         blank=True,
         help_text="Optional extra subject filter for edit jobs. Leave blank when using dedicated edit activity types.",
     )
+    updated_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         verbose_name = "Scheduling Settings"
@@ -66,6 +68,11 @@ class SchedulingSettings(models.Model):
     def save(self, *args, **kwargs):
         # enforce singleton: always pk=1
         self.pk = 1
+        from django.utils import timezone
+        self.updated_at = timezone.now()
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None and "updated_at" not in update_fields:
+            kwargs["update_fields"] = [*update_fields, "updated_at"]
         super().save(*args, **kwargs)
 
     @classmethod
@@ -370,3 +377,41 @@ class ShootReminder(models.Model):
             models.CheckConstraint(condition=models.Q(offset_hours__in=[48, 24, 3]),
                                    name="valid_shoot_reminder_offset"),
         ]
+
+
+class ScheduleEvent(models.Model):
+    """Activity log and the "needs attention" list (what the owner is emailed about).
+
+    Open = kind "booking_needed" and not resolved. A shoot's events are resolved when it is
+    sent manually, confirmed or cancelled; one can also be dismissed by hand.
+    """
+    KIND_CHOICES = [
+        ("booking_needed", "Booking needed"),
+        ("confirmed", "Confirmed"),
+        ("cancelled", "Cancelled"),
+        ("reopened", "Reopened"),
+        ("studio_edit", "Changed in Studio"),
+    ]
+
+    at = models.DateTimeField(default=timezone_now, db_index=True)
+    kind = models.CharField(max_length=30, choices=KIND_CHOICES)
+    shoot = models.ForeignKey(Shoot, null=True, blank=True, on_delete=models.SET_NULL, related_name="events")
+    message = models.TextField(blank=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-at", "-id"]
+        indexes = [models.Index(fields=["kind", "resolved_at"], name="sched_event_open_idx")]
+
+    def __str__(self):
+        return f"{self.kind} {self.at:%Y-%m-%d %H:%M}: {self.message[:60]}"
+
+
+class SchedulerState(models.Model):
+    """Small key/value store for run results (e.g. key "poll" = the last invite poll's counts)."""
+    key = models.CharField(max_length=50, unique=True)
+    value = models.JSONField(default=dict, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.key}"

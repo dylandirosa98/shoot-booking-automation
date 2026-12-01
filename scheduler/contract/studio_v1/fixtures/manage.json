@@ -1,0 +1,682 @@
+{
+    "settings": {
+        "scorePenaltyPerMinute": 0.01,
+        "maxDriveMinutes": 180,
+        "escalationHours": 24,
+        "sameStateOnly": true,
+        "activityTypeFilter": "Shoot Booking",
+        "editActivityTypeFilter": "Recruiting Highlight Video,Hype Video,Highlight Recap",
+        "editSubjectFilter": "",
+        "updatedAt": null
+    },
+    "videographers": [
+        {
+            "id": 9,
+            "name": "Grace Kim",
+            "email": "grace@example.com",
+            "phone": "+15550100008",
+            "state": "CT",
+            "city": "Stamford",
+            "address": "",
+            "lat": 41.0534,
+            "lng": -73.5387,
+            "rating": 4.5,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.758Z",
+            "serviceStates": [
+                "CT",
+                "NY"
+            ]
+        },
+        {
+            "id": 12,
+            "name": "Caleb Nguyen",
+            "email": "caleb@example.com",
+            "phone": "+15550100011",
+            "state": "DE",
+            "city": "Newark",
+            "address": "",
+            "lat": 39.6837,
+            "lng": -75.7497,
+            "rating": 3.6,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.781Z",
+            "serviceStates": [
+                "DE",
+                "PA"
+            ]
+        },
+        {
+            "id": 11,
+            "name": "Nora Fitzgerald",
+            "email": "nora@example.com",
+            "phone": "+15550100010",
+            "state": "MA",
+            "city": "Boston",
+            "address": "",
+            "lat": 42.3601,
+            "lng": -71.0589,
+            "rating": 4.9,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.774Z",
+            "serviceStates": [
+                "MA",
+                "NH"
+            ]
+        },
+        {
+            "id": 10,
+            "name": "Sam Ortiz",
+            "email": "sam@example.com",
+            "phone": "+15550100009",
+            "state": "MA",
+            "city": "Worcester",
+            "address": "",
+            "lat": 42.2626,
+            "lng": -71.8023,
+            "rating": 4.2,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.766Z",
+            "serviceStates": [
+                "MA",
+                "RI"
+            ]
+        },
+        {
+            "id": 1,
+            "name": "Avery Collins",
+            "email": "avery@example.com",
+            "phone": "+15550100000",
+            "state": "NJ",
+            "city": "Cherry Hill",
+            "address": "",
+            "lat": 39.9348,
+            "lng": -75.0307,
+            "rating": 4.9,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.694Z",
+            "serviceStates": [
+                "NJ",
+                "PA"
+            ]
+        },
+        {
+            "id": 2,
+            "name": "Marcus Bell",
+            "email": "marcus@example.com",
+            "phone": "+15550100001",
+            "state": "NJ",
+            "city": "Toms River",
+            "address": "",
+            "lat": 39.9537,
+            "lng": -74.1979,
+            "rating": 4.6,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.704Z",
+            "serviceStates": [
+                "NJ"
+            ]
+        },
+        {
+            "id": 3,
+            "name": "Priya Raman",
+            "email": "priya@example.com",
+            "phone": "+15550100002",
+            "state": "NJ",
+            "city": "Morristown",
+            "address": "",
+            "lat": 40.7968,
+            "lng": -74.4815,
+            "rating": 4.3,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.712Z",
+            "serviceStates": [
+                "NJ",
+                "NY"
+            ]
+        },
+        {
+            "id": 13,
+            "name": "Jordan Price",
+            "email": "jordan@example.com",
+            "phone": "+15550100012",
+            "state": "NJ",
+            "city": "Freehold",
+            "address": "",
+            "lat": 40.2601,
+            "lng": -74.2738,
+            "rating": 3.9,
+            "active": false,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.788Z",
+            "serviceStates": [
+                "NJ"
+            ]
+        },
+        {
+            "id": 7,
+            "name": "Hannah Weiss",
+            "email": "hannah@example.com",
+            "phone": "+15550100006",
+            "state": "NY",
+            "city": "White Plains",
+            "address": "",
+            "lat": 41.034,
+            "lng": -73.7629,
+            "rating": 4.7,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.743Z",
+            "serviceStates": [
+                "CT",
+                "NY"
+            ]
+        },
+        {
+            "id": 8,
+            "name": "Tyler Brooks",
+            "email": "tyler@example.com",
+            "phone": "+15550100007",
+            "state": "NY",
+            "city": "Long Island City",
+            "address": "",
+            "lat": 40.7447,
+            "lng": -73.9485,
+            "rating": 3.8,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.751Z",
+            "serviceStates": [
+                "NY"
+            ]
+        },
+        {
+            "id": 4,
+            "name": "Owen Sullivan",
+            "email": "owen@example.com",
+            "phone": "+15550100003",
+            "state": "PA",
+            "city": "King of Prussia",
+            "address": "",
+            "lat": 40.0893,
+            "lng": -75.3963,
+            "rating": 4.8,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.720Z",
+            "serviceStates": [
+                "DE",
+                "NJ",
+                "PA"
+            ]
+        },
+        {
+            "id": 6,
+            "name": "Diego Alvarez",
+            "email": "diego@example.com",
+            "phone": "+15550100005",
+            "state": "PA",
+            "city": "Pittsburgh",
+            "address": "",
+            "lat": 40.4406,
+            "lng": -79.9959,
+            "rating": 4.4,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.735Z",
+            "serviceStates": [
+                "PA"
+            ]
+        },
+        {
+            "id": 5,
+            "name": "Lena Park",
+            "email": "lena@example.com",
+            "phone": "+15550100004",
+            "state": "PA",
+            "city": "Allentown",
+            "address": "",
+            "lat": 40.6084,
+            "lng": -75.4902,
+            "rating": 4.1,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.728Z",
+            "serviceStates": [
+                "PA"
+            ]
+        }
+    ],
+    "editors": [
+        {
+            "id": 3,
+            "name": "Jamie Foster",
+            "email": "jamie@example.com",
+            "clickupUserId": null,
+            "maxActiveJobs": 3,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.811Z",
+            "ranks": [
+                {
+                    "id": 6,
+                    "editorId": 3,
+                    "videoType": "Hype",
+                    "rank": 1,
+                    "active": true,
+                    "notes": ""
+                }
+            ],
+            "activeJobCount": 0
+        },
+        {
+            "id": 2,
+            "name": "Morgan Diaz",
+            "email": "morgan@example.com",
+            "clickupUserId": "81234568",
+            "maxActiveJobs": 4,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.804Z",
+            "ranks": [
+                {
+                    "id": 5,
+                    "editorId": 2,
+                    "videoType": "Highlight",
+                    "rank": 2,
+                    "active": true,
+                    "notes": ""
+                },
+                {
+                    "id": 4,
+                    "editorId": 2,
+                    "videoType": "Hype",
+                    "rank": 2,
+                    "active": true,
+                    "notes": ""
+                },
+                {
+                    "id": 3,
+                    "editorId": 2,
+                    "videoType": "Recruiting",
+                    "rank": 1,
+                    "active": true,
+                    "notes": ""
+                }
+            ],
+            "activeJobCount": 1
+        },
+        {
+            "id": 1,
+            "name": "Riley Chen",
+            "email": "riley@example.com",
+            "clickupUserId": "81234567",
+            "maxActiveJobs": 5,
+            "active": true,
+            "notes": "",
+            "createdAt": "2026-12-01T01:48:38.796Z",
+            "ranks": [
+                {
+                    "id": 1,
+                    "editorId": 1,
+                    "videoType": "Highlight",
+                    "rank": 1,
+                    "active": true,
+                    "notes": ""
+                },
+                {
+                    "id": 2,
+                    "editorId": 1,
+                    "videoType": "Recruiting",
+                    "rank": 2,
+                    "active": true,
+                    "notes": ""
+                }
+            ],
+            "activeJobCount": 1
+        }
+    ],
+    "leads": [
+        {
+            "id": 3,
+            "leadgenId": "120342887766",
+            "pageId": "",
+            "formId": "99887766",
+            "adId": "",
+            "adgroupId": "",
+            "facebookCreatedAt": "2026-11-28T01:48:39.064Z",
+            "fieldData": [],
+            "fullName": "Facebook Lead",
+            "email": "",
+            "phone": "",
+            "pipedrivePersonId": "",
+            "pipedriveLeadId": "",
+            "pipedriveNoteId": "",
+            "status": "failed",
+            "error": "Graph lead fetch failed (400)",
+            "createdAt": "2026-12-01T01:48:39.064Z",
+            "updatedAt": "2026-12-01T01:48:39.068Z"
+        },
+        {
+            "id": 2,
+            "leadgenId": "120341887766",
+            "pageId": "",
+            "formId": "99887766",
+            "adId": "",
+            "adgroupId": "",
+            "facebookCreatedAt": "2026-11-29T01:48:39.056Z",
+            "fieldData": [],
+            "fullName": "Ben Adler",
+            "email": "ben.adler@example.com",
+            "phone": "+15550191000",
+            "pipedrivePersonId": "",
+            "pipedriveLeadId": "",
+            "pipedriveNoteId": "",
+            "status": "received",
+            "error": "",
+            "createdAt": "2026-12-01T01:48:39.056Z",
+            "updatedAt": "2026-12-01T01:48:39.060Z"
+        },
+        {
+            "id": 1,
+            "leadgenId": "120340887766",
+            "pageId": "",
+            "formId": "99887766",
+            "adId": "",
+            "adgroupId": "",
+            "facebookCreatedAt": "2026-11-30T01:48:39.048Z",
+            "fieldData": [],
+            "fullName": "Tara Quinn",
+            "email": "tara.q@example.com",
+            "phone": "+15550190000",
+            "pipedrivePersonId": "",
+            "pipedriveLeadId": "fake-lead-1",
+            "pipedriveNoteId": "",
+            "status": "synced",
+            "error": "",
+            "createdAt": "2026-12-01T01:48:39.048Z",
+            "updatedAt": "2026-12-01T01:48:39.053Z"
+        }
+    ],
+    "reminders": [],
+    "reminderCounts": {},
+    "lastPoll": {
+        "at": "2026-12-01T01:44:39.089Z",
+        "checked": 6,
+        "accepted": 0,
+        "declined": 0,
+        "escalated": 0,
+        "retried": 0
+    },
+    "mode": {
+        "liveWrites": false,
+        "testing": false,
+        "automation": false,
+        "calendar": "fake",
+        "drive": "off",
+        "clickup": "fake",
+        "pipedriveRead": false,
+        "pipedriveWrite": false,
+        "pipedriveWebhook": false,
+        "facebookWebhook": false,
+        "ownerEmail": false,
+        "opportunitiesSync": false,
+        "footageFeed": false,
+        "reminders": "off"
+    },
+    "states": [
+        [
+            "CT",
+            "Connecticut"
+        ],
+        [
+            "DE",
+            "Delaware"
+        ],
+        [
+            "MA",
+            "Massachusetts"
+        ],
+        [
+            "ME",
+            "Maine"
+        ],
+        [
+            "NH",
+            "New Hampshire"
+        ],
+        [
+            "NJ",
+            "New Jersey"
+        ],
+        [
+            "NY",
+            "New York"
+        ],
+        [
+            "PA",
+            "Pennsylvania"
+        ],
+        [
+            "RI",
+            "Rhode Island"
+        ],
+        [
+            "VT",
+            "Vermont"
+        ]
+    ],
+    "usStates": [
+        [
+            "AL",
+            "Alabama"
+        ],
+        [
+            "AK",
+            "Alaska"
+        ],
+        [
+            "AZ",
+            "Arizona"
+        ],
+        [
+            "AR",
+            "Arkansas"
+        ],
+        [
+            "CA",
+            "California"
+        ],
+        [
+            "CO",
+            "Colorado"
+        ],
+        [
+            "CT",
+            "Connecticut"
+        ],
+        [
+            "DE",
+            "Delaware"
+        ],
+        [
+            "DC",
+            "District of Columbia"
+        ],
+        [
+            "FL",
+            "Florida"
+        ],
+        [
+            "GA",
+            "Georgia"
+        ],
+        [
+            "HI",
+            "Hawaii"
+        ],
+        [
+            "ID",
+            "Idaho"
+        ],
+        [
+            "IL",
+            "Illinois"
+        ],
+        [
+            "IN",
+            "Indiana"
+        ],
+        [
+            "IA",
+            "Iowa"
+        ],
+        [
+            "KS",
+            "Kansas"
+        ],
+        [
+            "KY",
+            "Kentucky"
+        ],
+        [
+            "LA",
+            "Louisiana"
+        ],
+        [
+            "ME",
+            "Maine"
+        ],
+        [
+            "MD",
+            "Maryland"
+        ],
+        [
+            "MA",
+            "Massachusetts"
+        ],
+        [
+            "MI",
+            "Michigan"
+        ],
+        [
+            "MN",
+            "Minnesota"
+        ],
+        [
+            "MS",
+            "Mississippi"
+        ],
+        [
+            "MO",
+            "Missouri"
+        ],
+        [
+            "MT",
+            "Montana"
+        ],
+        [
+            "NE",
+            "Nebraska"
+        ],
+        [
+            "NV",
+            "Nevada"
+        ],
+        [
+            "NH",
+            "New Hampshire"
+        ],
+        [
+            "NJ",
+            "New Jersey"
+        ],
+        [
+            "NM",
+            "New Mexico"
+        ],
+        [
+            "NY",
+            "New York"
+        ],
+        [
+            "NC",
+            "North Carolina"
+        ],
+        [
+            "ND",
+            "North Dakota"
+        ],
+        [
+            "OH",
+            "Ohio"
+        ],
+        [
+            "OK",
+            "Oklahoma"
+        ],
+        [
+            "OR",
+            "Oregon"
+        ],
+        [
+            "PA",
+            "Pennsylvania"
+        ],
+        [
+            "RI",
+            "Rhode Island"
+        ],
+        [
+            "SC",
+            "South Carolina"
+        ],
+        [
+            "SD",
+            "South Dakota"
+        ],
+        [
+            "TN",
+            "Tennessee"
+        ],
+        [
+            "TX",
+            "Texas"
+        ],
+        [
+            "UT",
+            "Utah"
+        ],
+        [
+            "VT",
+            "Vermont"
+        ],
+        [
+            "VA",
+            "Virginia"
+        ],
+        [
+            "WA",
+            "Washington"
+        ],
+        [
+            "WV",
+            "West Virginia"
+        ],
+        [
+            "WI",
+            "Wisconsin"
+        ],
+        [
+            "WY",
+            "Wyoming"
+        ]
+    ]
+}

@@ -1,0 +1,524 @@
+{
+    "shoot": {
+        "id": 1,
+        "pipedriveDealId": "4100",
+        "pipedriveActivityId": "31000500",
+        "title": "Ellis Hartman \u2014 Hollydell",
+        "clientName": "Dana Hartman",
+        "clientNameOverride": "",
+        "displayClientName": "Dana Hartman",
+        "location": "Hollydell Ice Arena, 601 Hollydell Dr, Sewell, NJ 08080",
+        "lat": 39.7461,
+        "lng": -75.0782,
+        "shootAt": "2026-12-02T23:00:00.000Z",
+        "durationMinutes": 120,
+        "status": "pending",
+        "confirmedVideographerId": null,
+        "driveFolderId": "",
+        "driveFolderUrl": "",
+        "driveError": "",
+        "notes": "<strong>For:</strong> Avery Collins\n\n<strong>Shoot type:</strong> Individual Video\n\n<strong>Player info:</strong> Ellis Hartman #17, Jr Titans 14U AA, white jerseys, forward\n\n<strong>Rink:</strong> Rink 2",
+        "queueEnabled": true,
+        "createdAt": "2026-11-23T01:48:38.819Z",
+        "updatedAt": "2026-12-01T01:48:38.902Z"
+    },
+    "shootState": "NJ",
+    "invites": [
+        {
+            "id": 1,
+            "shootId": 1,
+            "videographerId": 2,
+            "rank": 0,
+            "score": 3.7532847867284964,
+            "driveMinutes": 84.67152132715033,
+            "driveMiles": 63.50364099536275,
+            "eventId": "fake-c470dedbc7fe",
+            "calendarError": "",
+            "calendarLastAttemptAt": null,
+            "drivePermissionId": "",
+            "status": "declined",
+            "sentAt": "2026-11-28T01:48:38.878Z",
+            "expiresAt": "2026-11-29T01:48:38.878Z",
+            "respondedAt": "2026-11-28T13:48:38.882Z",
+            "queueWaitHours": 24,
+            "deadlineNotifiedAt": null,
+            "videographer": {
+                "id": 2,
+                "name": "Marcus Bell",
+                "email": "marcus@example.com",
+                "phone": "+15550100001",
+                "city": "Toms River",
+                "state": "NJ",
+                "serviceStates": [
+                    "NJ"
+                ],
+                "rating": 4.6,
+                "active": true,
+                "hasCoords": true
+            }
+        },
+        {
+            "id": 2,
+            "shootId": 1,
+            "videographerId": 4,
+            "rank": 1,
+            "score": 4.295701994986688,
+            "driveMinutes": 50.429800501331215,
+            "driveMiles": 37.82235037599841,
+            "eventId": "fake-17134a878ead",
+            "calendarError": "",
+            "calendarLastAttemptAt": null,
+            "drivePermissionId": "",
+            "status": "expired",
+            "sentAt": "2026-11-29T01:48:38.886Z",
+            "expiresAt": "2026-11-30T01:48:38.886Z",
+            "respondedAt": "2026-11-29T13:48:38.890Z",
+            "queueWaitHours": 24,
+            "deadlineNotifiedAt": null,
+            "videographer": {
+                "id": 4,
+                "name": "Owen Sullivan",
+                "email": "owen@example.com",
+                "phone": "+15550100003",
+                "city": "King of Prussia",
+                "state": "PA",
+                "serviceStates": [
+                    "DE",
+                    "NJ",
+                    "PA"
+                ],
+                "rating": 4.8,
+                "active": true,
+                "hasCoords": true
+            }
+        },
+        {
+            "id": 3,
+            "shootId": 1,
+            "videographerId": 1,
+            "rank": 2,
+            "score": 4.669824510914348,
+            "driveMinutes": 23.017548908565214,
+            "driveMiles": 17.26316168142391,
+            "eventId": "fake-e50fc4575bb4",
+            "calendarError": "",
+            "calendarLastAttemptAt": null,
+            "drivePermissionId": "",
+            "status": "pending",
+            "sentAt": "2026-11-30T16:12:38.894Z",
+            "expiresAt": "2026-12-01T16:12:38.894Z",
+            "respondedAt": null,
+            "queueWaitHours": 24,
+            "deadlineNotifiedAt": null,
+            "videographer": {
+                "id": 1,
+                "name": "Avery Collins",
+                "email": "avery@example.com",
+                "phone": "+15550100000",
+                "city": "Cherry Hill",
+                "state": "NJ",
+                "serviceStates": [
+                    "NJ",
+                    "PA"
+                ],
+                "rating": 4.9,
+                "active": true,
+                "hasCoords": true
+            }
+        },
+        {
+            "id": 4,
+            "shootId": 1,
+            "videographerId": 12,
+            "rank": 3,
+            "score": 2.9768793279399643,
+            "driveMinutes": 62.31206720600356,
+            "driveMiles": 46.734050404502675,
+            "eventId": "",
+            "calendarError": "",
+            "calendarLastAttemptAt": null,
+            "drivePermissionId": "",
+            "status": "pending",
+            "sentAt": "2026-12-01T01:48:38.898Z",
+            "expiresAt": "2026-12-01T13:48:38.898Z",
+            "respondedAt": null,
+            "queueWaitHours": 12,
+            "deadlineNotifiedAt": null,
+            "videographer": {
+                "id": 12,
+                "name": "Caleb Nguyen",
+                "email": "caleb@example.com",
+                "phone": "+15550100011",
+                "city": "Newark",
+                "state": "DE",
+                "serviceStates": [
+                    "DE",
+                    "PA"
+                ],
+                "rating": 3.6,
+                "active": true,
+                "hasCoords": true
+            }
+        }
+    ],
+    "eligible": [
+        {
+            "id": 9,
+            "name": "Grace Kim",
+            "email": "grace@example.com",
+            "phone": "+15550100008",
+            "city": "Stamford",
+            "state": "CT",
+            "serviceStates": [
+                "CT",
+                "NY"
+            ],
+            "rating": 4.5,
+            "active": true,
+            "hasCoords": true,
+            "inviteStatus": "not_queued",
+            "sendDisabled": false
+        },
+        {
+            "id": 12,
+            "name": "Caleb Nguyen",
+            "email": "caleb@example.com",
+            "phone": "+15550100011",
+            "city": "Newark",
+            "state": "DE",
+            "serviceStates": [
+                "DE",
+                "PA"
+            ],
+            "rating": 3.6,
+            "active": true,
+            "hasCoords": true,
+            "inviteStatus": "pending",
+            "sendDisabled": false
+        },
+        {
+            "id": 11,
+            "name": "Nora Fitzgerald",
+            "email": "nora@example.com",
+            "phone": "+15550100010",
+            "city": "Boston",
+            "state": "MA",
+            "serviceStates": [
+                "MA",
+                "NH"
+            ],
+            "rating": 4.9,
+            "active": true,
+            "hasCoords": true,
+            "inviteStatus": "not_queued",
+            "sendDisabled": false
+        },
+        {
+            "id": 10,
+            "name": "Sam Ortiz",
+            "email": "sam@example.com",
+            "phone": "+15550100009",
+            "city": "Worcester",
+            "state": "MA",
+            "serviceStates": [
+                "MA",
+                "RI"
+            ],
+            "rating": 4.2,
+            "active": true,
+            "hasCoords": true,
+            "inviteStatus": "not_queued",
+            "sendDisabled": false
+        },
+        {
+            "id": 1,
+            "name": "Avery Collins",
+            "email": "avery@example.com",
+            "phone": "+15550100000",
+            "city": "Cherry Hill",
+            "state": "NJ",
+            "serviceStates": [
+                "NJ",
+                "PA"
+            ],
+            "rating": 4.9,
+            "active": true,
+            "hasCoords": true,
+            "inviteStatus": "pending",
+            "sendDisabled": true
+        },
+        {
+            "id": 2,
+            "name": "Marcus Bell",
+            "email": "marcus@example.com",
+            "phone": "+15550100001",
+            "city": "Toms River",
+            "state": "NJ",
+            "serviceStates": [
+                "NJ"
+            ],
+            "rating": 4.6,
+            "active": true,
+            "hasCoords": true,
+            "inviteStatus": "declined",
+            "sendDisabled": false
+        },
+        {
+            "id": 3,
+            "name": "Priya Raman",
+            "email": "priya@example.com",
+            "phone": "+15550100002",
+            "city": "Morristown",
+            "state": "NJ",
+            "serviceStates": [
+                "NJ",
+                "NY"
+            ],
+            "rating": 4.3,
+            "active": true,
+            "hasCoords": true,
+            "inviteStatus": "not_queued",
+            "sendDisabled": false
+        },
+        {
+            "id": 7,
+            "name": "Hannah Weiss",
+            "email": "hannah@example.com",
+            "phone": "+15550100006",
+            "city": "White Plains",
+            "state": "NY",
+            "serviceStates": [
+                "CT",
+                "NY"
+            ],
+            "rating": 4.7,
+            "active": true,
+            "hasCoords": true,
+            "inviteStatus": "not_queued",
+            "sendDisabled": false
+        },
+        {
+            "id": 8,
+            "name": "Tyler Brooks",
+            "email": "tyler@example.com",
+            "phone": "+15550100007",
+            "city": "Long Island City",
+            "state": "NY",
+            "serviceStates": [
+                "NY"
+            ],
+            "rating": 3.8,
+            "active": true,
+            "hasCoords": true,
+            "inviteStatus": "not_queued",
+            "sendDisabled": false
+        },
+        {
+            "id": 4,
+            "name": "Owen Sullivan",
+            "email": "owen@example.com",
+            "phone": "+15550100003",
+            "city": "King of Prussia",
+            "state": "PA",
+            "serviceStates": [
+                "DE",
+                "NJ",
+                "PA"
+            ],
+            "rating": 4.8,
+            "active": true,
+            "hasCoords": true,
+            "inviteStatus": "expired",
+            "sendDisabled": true
+        },
+        {
+            "id": 6,
+            "name": "Diego Alvarez",
+            "email": "diego@example.com",
+            "phone": "+15550100005",
+            "city": "Pittsburgh",
+            "state": "PA",
+            "serviceStates": [
+                "PA"
+            ],
+            "rating": 4.4,
+            "active": true,
+            "hasCoords": true,
+            "inviteStatus": "not_queued",
+            "sendDisabled": false
+        },
+        {
+            "id": 5,
+            "name": "Lena Park",
+            "email": "lena@example.com",
+            "phone": "+15550100004",
+            "city": "Allentown",
+            "state": "PA",
+            "serviceStates": [
+                "PA"
+            ],
+            "rating": 4.1,
+            "active": true,
+            "hasCoords": true,
+            "inviteStatus": "not_queued",
+            "sendDisabled": false
+        }
+    ],
+    "reorderable": [
+        {
+            "id": 4,
+            "shootId": 1,
+            "videographerId": 12,
+            "rank": 3,
+            "score": 2.9768793279399643,
+            "driveMinutes": 62.31206720600356,
+            "driveMiles": 46.734050404502675,
+            "eventId": "",
+            "calendarError": "",
+            "calendarLastAttemptAt": null,
+            "drivePermissionId": "",
+            "status": "pending",
+            "sentAt": "2026-12-01T01:48:38.898Z",
+            "expiresAt": "2026-12-01T13:48:38.898Z",
+            "respondedAt": null,
+            "queueWaitHours": 12,
+            "deadlineNotifiedAt": null,
+            "videographer": {
+                "id": 12,
+                "name": "Caleb Nguyen",
+                "email": "caleb@example.com",
+                "phone": "+15550100011",
+                "city": "Newark",
+                "state": "DE",
+                "serviceStates": [
+                    "DE",
+                    "PA"
+                ],
+                "rating": 3.6,
+                "active": true,
+                "hasCoords": true
+            }
+        }
+    ],
+    "confirmedVideographer": null,
+    "manualSendAvailable": true,
+    "ranked": [
+        {
+            "videographer": {
+                "id": 1,
+                "name": "Avery Collins",
+                "email": "avery@example.com",
+                "phone": "+15550100000",
+                "city": "Cherry Hill",
+                "state": "NJ",
+                "serviceStates": [
+                    "NJ",
+                    "PA"
+                ],
+                "rating": 4.9,
+                "active": true,
+                "hasCoords": true
+            },
+            "score": 4.669824510914348,
+            "driveMiles": 17.26316168142391,
+            "driveMinutes": 23.017548908565214
+        },
+        {
+            "videographer": {
+                "id": 4,
+                "name": "Owen Sullivan",
+                "email": "owen@example.com",
+                "phone": "+15550100003",
+                "city": "King of Prussia",
+                "state": "PA",
+                "serviceStates": [
+                    "DE",
+                    "NJ",
+                    "PA"
+                ],
+                "rating": 4.8,
+                "active": true,
+                "hasCoords": true
+            },
+            "score": 4.295701994986688,
+            "driveMiles": 37.82235037599841,
+            "driveMinutes": 50.429800501331215
+        },
+        {
+            "videographer": {
+                "id": 2,
+                "name": "Marcus Bell",
+                "email": "marcus@example.com",
+                "phone": "+15550100001",
+                "city": "Toms River",
+                "state": "NJ",
+                "serviceStates": [
+                    "NJ"
+                ],
+                "rating": 4.6,
+                "active": true,
+                "hasCoords": true
+            },
+            "score": 3.7532847867284964,
+            "driveMiles": 63.50364099536275,
+            "driveMinutes": 84.67152132715033
+        },
+        {
+            "videographer": {
+                "id": 3,
+                "name": "Priya Raman",
+                "email": "priya@example.com",
+                "phone": "+15550100002",
+                "city": "Morristown",
+                "state": "NJ",
+                "serviceStates": [
+                    "NJ",
+                    "NY"
+                ],
+                "rating": 4.3,
+                "active": true,
+                "hasCoords": true
+            },
+            "score": 2.9286063606966155,
+            "driveMiles": 102.85452294775381,
+            "driveMinutes": 137.13936393033842
+        }
+    ],
+    "events": [
+        {
+            "id": 1,
+            "at": "2026-12-01T01:48:39.001Z",
+            "kind": "booking_needed",
+            "shootId": 1,
+            "message": "Marcus Bell declined the shoot. Their Calendar invite remains in place until you manually send it to someone else.",
+            "resolvedAt": null
+        }
+    ],
+    "reminders": [],
+    "defaults": {
+        "individual": {
+            "requirements": "Record (Player name and #) full shifts, keeping the camera framed on them throughout each play. If they pass the puck, take a shot, or create a play, follow the play briefly to capture the result before panning back over to them. Stay aware of where they are at and be prepared to record at all times, ensuring no game action is missed. (For example, if there's a mid play line change the camera should be on them recording before they even hop the bench)",
+            "requests": "Record closeup b-roll prior to faceoffs in the near side zone, between whistles ONLY (not during the play). Follow all videographer manual instructions, ensure settings are correct, no flat or Log color profiles. Should be shooting at 4k 60fps."
+        },
+        "full_game": {
+            "requirements": "Record the full game, following the puck/play from whistle to whistle. Stop your recording between whistles, but ensure no gameplay is missed. Every clip should start 2-3 seconds before the puck is dropped, and all clips should end with a whistle (unless there is a goal or great save, then focus on the celebrations or reactions and stop your recording after that).",
+            "requests": "Record warmup b-roll if possible, otherwise, record closeup b-roll prior to faceoffs in the near side zone, between whistles (not during the play) to be used for a hype reel. Follow all videographer manual instructions, ensure settings are correct, no flat or Log color profiles. Should be shooting in 4k 60fps."
+        }
+    },
+    "mode": {
+        "liveWrites": false,
+        "testing": false,
+        "automation": false,
+        "calendar": "fake",
+        "drive": "off",
+        "clickup": "fake",
+        "pipedriveRead": false,
+        "pipedriveWrite": false,
+        "pipedriveWebhook": false,
+        "facebookWebhook": false,
+        "ownerEmail": false,
+        "opportunitiesSync": false,
+        "footageFeed": false,
+        "reminders": "off"
+    }
+}

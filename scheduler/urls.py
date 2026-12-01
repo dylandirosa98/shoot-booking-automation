@@ -1,5 +1,5 @@
-from django.urls import path
-from . import views
+from django.urls import include, path
+from . import studio_api, views
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
@@ -20,6 +20,9 @@ urlpatterns = [
     path("invites/<int:invite_id>/test-escalate/", views.simulate_escalate, name="simulate_escalate"),
     path("webhook/pipedrive/", views.pipedrive_webhook, name="pipedrive_webhook"),
     path("webhook/facebook/", views.facebook_webhook, name="facebook_webhook"),
+    path("events/<int:event_id>/resolve/", views.resolve_attention_event, name="resolve_attention_event"),
+    # Private JSON API for PuckPro Studio → Schedule (Bearer STUDIO_API_SECRET; see scheduler/studio_api.py).
+    path("api/studio/v1/", include(studio_api.urlpatterns)),
     path("healthz", views.healthz, name="healthz"),
     path("internal/cron/<slug:task>/", views.internal_cron, name="internal_cron"),
 ]

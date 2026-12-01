@@ -38,6 +38,33 @@
     </div>
 </div>
 
+{% if attention %}
+<!-- Needs attention (same list as Studio → Schedule) -->
+<div class="bg-white rounded-xl shadow-sm border border-amber-200 mb-10">
+    <div class="px-6 py-4 border-b border-amber-100">
+        <h2 class="text-lg font-semibold">Needs attention</h2>
+        <p class="text-xs text-slate-400 mt-0.5">{{ attention|length }} open · cleared when a shoot is sent, confirmed or cancelled</p>
+    </div>
+    <ul class="divide-y divide-slate-100 text-sm">
+        {% for event in attention %}
+        <li class="px-6 py-3 flex items-start justify-between gap-4">
+            <div>
+                <div class="text-slate-700">{{ event.message }}</div>
+                <div class="text-xs text-slate-400 mt-0.5">
+                    {{ event.at|date:"M j, g:i A" }}
+                    {% if event.shoot %}· <a href="{% url 'shoot_detail' event.shoot.id %}" class="font-medium text-slate-700 underline hover:text-slate-900">{{ event.shoot.title|default:event.shoot.location }}</a>{% endif %}
+                </div>
+            </div>
+            <form method="post" action="{% url 'resolve_attention_event' event.id %}">
+                {% csrf_token %}
+                <button type="submit" class="text-xs font-medium px-3 py-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50">Dismiss</button>
+            </form>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
 <!-- Recent Shoots -->
 <div class="bg-white rounded-xl shadow-sm border border-slate-100 mb-10">
     <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">

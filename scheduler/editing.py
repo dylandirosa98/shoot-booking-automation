@@ -182,3 +182,71 @@ def handle_deleted_edit_job(pipedrive_activity_id: str | None = None, pipedrive_
     job.save(update_fields=["status", "updated_at"])
     logger.info("Edit job %s cancelled from Pipedrive delete/type change", job.id)
     return job
+
+
+# --- owner actions on edit jobs and editors (shared by the Studio API; the Django admin did these by hand) ---
+
+def edit_job_action(job: EditJob, action: str, editor: Editor | None = None) -> EditJob:
+    """cancel | reopen | assign (to `editor`; creates the ClickUp task if there is none) | retry_clickup."""
+    from .errors import SchedulingError
+    if action == "cancel":
+        job.status = "cancelled"
+        job.save(update_fields=["status", "updated_at"])
+        return job
+    if action == "reopen":
+        job.status = ("updated" if job.clickup_task_id else "created") if job.assigned_editor_id else "failed"
+        job.save(update_fields=["status", "updated_at"])
+        return job
+    if action == "assign":
+        if editor is None:
+            raise SchedulingError(404, "Choose an editor.")
+        prefix = f"{job.selection_reason}\n" if job.selection_reason else ""
+        job.assigned_editor = editor
+        job.status = "updated" if job.clickup_task_id else "created"
+        job.selection_reason = f"{prefix}Reassigned to {editor.name} in Studio."
+        job.save(update_fields=["assigned_editor", "status", "selection_reason", "updated_at"])
+        if not job.clickup_task_id:
+            _create_clickup_task(job)
+        return job
+    if action == "retry_clickup":
+        if not job.assigned_editor_id:
+            raise SchedulingError(400, "Assign an editor first.")
+        if job.clickup_task_id:
+            raise SchedulingError(400, "This job already has a ClickUp task.")
+        job.status = "created"
+        job.clickup_error = ""
+        job.save(update_fields=["status", "clickup_error", "updated_at"])
+        _create_clickup_task(job)
+        return job
+    raise SchedulingError(400, "Unknown action.")
+
+
+def save_editor(editor: Editor | None, fields: dict, ranks: list[dict] | None = None) -> Editor:
+    """Create (editor=None) or update an editor. `ranks` (when given) replaces all of the editor's
+    video-type ranks; a rank number already held by another editor for that type is refused (409)."""
+    from django.db import transaction
+    from .errors import SchedulingError
+    with transaction.atomic():
+        if editor is None:
+            editor = Editor(name="", email="")
+        for key, value in fields.items():
+            setattr(editor, key, value)
+        editor.save()
+        if ranks is not None:
+            for rk in ranks:
+                clash = (EditorVideoTypeRank.objects
+                         .filter(video_type=rk["video_type"], rank=rk["rank"])
+                         .exclude(editor=editor).select_related("editor").first())
+                if clash:
+                    raise SchedulingError(409, f"{clash.editor.name} is already #{rk['rank']} for {rk['video_type']}.")
+            EditorVideoTypeRank.objects.filter(editor=editor).delete()
+            for rk in ranks:
+                EditorVideoTypeRank.objects.create(
+                    editor=editor, video_type=rk["video_type"], rank=rk["rank"], active=rk.get("active", True),
+                )
+    return editor
+
+
+def delete_editor(editor: Editor) -> None:
+    """Their ranks go with them; their edit jobs stay, unassigned."""
+    editor.delete()

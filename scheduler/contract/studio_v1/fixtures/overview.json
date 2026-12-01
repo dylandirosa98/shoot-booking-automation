@@ -1,0 +1,895 @@
+{
+    "stats": {
+        "videographersTotal": 13,
+        "videographersActive": 12,
+        "shootsUpcoming": 11,
+        "shootsPending": 7,
+        "shootsConfirmed": 3,
+        "shootsTotal": 15
+    },
+    "shoots": [
+        {
+            "id": 1,
+            "pipedriveDealId": "4100",
+            "pipedriveActivityId": "31000500",
+            "title": "Ellis Hartman \u2014 Hollydell",
+            "clientName": "Dana Hartman",
+            "clientNameOverride": "",
+            "displayClientName": "Dana Hartman",
+            "location": "Hollydell Ice Arena, 601 Hollydell Dr, Sewell, NJ 08080",
+            "lat": 39.7461,
+            "lng": -75.0782,
+            "shootAt": "2026-12-02T23:00:00.000Z",
+            "durationMinutes": 120,
+            "status": "pending",
+            "confirmedVideographerId": null,
+            "driveFolderId": "",
+            "driveFolderUrl": "",
+            "driveError": "",
+            "notes": "<strong>For:</strong> Avery Collins\n\n<strong>Shoot type:</strong> Individual Video\n\n<strong>Player info:</strong> Ellis Hartman #17, Jr Titans 14U AA, white jerseys, forward\n\n<strong>Rink:</strong> Rink 2",
+            "queueEnabled": true,
+            "createdAt": "2026-11-23T01:48:38.819Z",
+            "updatedAt": "2026-12-01T01:48:38.902Z",
+            "confirmedVideographer": null,
+            "currentInvitee": {
+                "id": 3,
+                "shootId": 1,
+                "videographerId": 1,
+                "rank": 2,
+                "score": 4.669824510914348,
+                "driveMinutes": 23.017548908565214,
+                "driveMiles": 17.26316168142391,
+                "eventId": "fake-e50fc4575bb4",
+                "calendarError": "",
+                "calendarLastAttemptAt": null,
+                "drivePermissionId": "",
+                "status": "pending",
+                "sentAt": "2026-11-30T16:12:38.894Z",
+                "expiresAt": "2026-12-01T16:12:38.894Z",
+                "respondedAt": null,
+                "queueWaitHours": 24,
+                "deadlineNotifiedAt": null,
+                "videographerName": "Avery Collins"
+            },
+            "priorInvitees": [
+                {
+                    "id": 1,
+                    "shootId": 1,
+                    "videographerId": 2,
+                    "rank": 0,
+                    "score": 3.7532847867284964,
+                    "driveMinutes": 84.67152132715033,
+                    "driveMiles": 63.50364099536275,
+                    "eventId": "fake-c470dedbc7fe",
+                    "calendarError": "",
+                    "calendarLastAttemptAt": null,
+                    "drivePermissionId": "",
+                    "status": "declined",
+                    "sentAt": "2026-11-28T01:48:38.878Z",
+                    "expiresAt": "2026-11-29T01:48:38.878Z",
+                    "respondedAt": "2026-11-28T13:48:38.882Z",
+                    "queueWaitHours": 24,
+                    "deadlineNotifiedAt": null,
+                    "videographerName": "Marcus Bell"
+                },
+                {
+                    "id": 2,
+                    "shootId": 1,
+                    "videographerId": 4,
+                    "rank": 1,
+                    "score": 4.295701994986688,
+                    "driveMinutes": 50.429800501331215,
+                    "driveMiles": 37.82235037599841,
+                    "eventId": "fake-17134a878ead",
+                    "calendarError": "",
+                    "calendarLastAttemptAt": null,
+                    "drivePermissionId": "",
+                    "status": "expired",
+                    "sentAt": "2026-11-29T01:48:38.886Z",
+                    "expiresAt": "2026-11-30T01:48:38.886Z",
+                    "respondedAt": "2026-11-29T13:48:38.890Z",
+                    "queueWaitHours": 24,
+                    "deadlineNotifiedAt": null,
+                    "videographerName": "Owen Sullivan"
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "pipedriveDealId": "4101",
+            "pipedriveActivityId": "31000501",
+            "title": "Mason Reyes \u2014 Flyers Training Center",
+            "clientName": "Carla Reyes",
+            "clientNameOverride": "",
+            "displayClientName": "Carla Reyes",
+            "location": "Flyers Training Center, 601 Laurel Oak Rd, Voorhees Township, NJ 08043",
+            "lat": 39.8459,
+            "lng": -74.9645,
+            "shootAt": "2026-12-04T00:00:00.000Z",
+            "durationMinutes": 120,
+            "status": "pending",
+            "confirmedVideographerId": null,
+            "driveFolderId": "",
+            "driveFolderUrl": "",
+            "driveError": "",
+            "notes": "",
+            "queueEnabled": false,
+            "createdAt": "2026-11-22T01:48:38.823Z",
+            "updatedAt": "2026-12-01T01:48:38.823Z",
+            "confirmedVideographer": null,
+            "currentInvitee": null,
+            "priorInvitees": []
+        },
+        {
+            "id": 3,
+            "pipedriveDealId": "4102",
+            "pipedriveActivityId": "31000502",
+            "title": "Jr Eagles 16U full game",
+            "clientName": "Coach Pat Moran",
+            "clientNameOverride": "",
+            "displayClientName": "Coach Pat Moran",
+            "location": "Wall Sports Arena, 1215 NJ-34, Wall Township, NJ 07719",
+            "lat": 40.1709,
+            "lng": -74.0817,
+            "shootAt": "2026-12-04T16:00:00.000Z",
+            "durationMinutes": 120,
+            "status": "pending",
+            "confirmedVideographerId": null,
+            "driveFolderId": "",
+            "driveFolderUrl": "",
+            "driveError": "",
+            "notes": "",
+            "queueEnabled": false,
+            "createdAt": "2026-11-21T01:48:38.827Z",
+            "updatedAt": "2026-12-01T01:48:38.827Z",
+            "confirmedVideographer": null,
+            "currentInvitee": {
+                "id": 5,
+                "shootId": 3,
+                "videographerId": 3,
+                "rank": 0,
+                "score": 3.4666222393574193,
+                "driveMinutes": 83.33777606425804,
+                "driveMiles": 62.50333204819353,
+                "eventId": "fake-47fb3cf402b3",
+                "calendarError": "",
+                "calendarLastAttemptAt": null,
+                "drivePermissionId": "",
+                "status": "pending",
+                "sentAt": "2026-11-30T21:00:38.906Z",
+                "expiresAt": "2026-12-01T21:00:38.906Z",
+                "respondedAt": null,
+                "queueWaitHours": 24,
+                "deadlineNotifiedAt": null,
+                "videographerName": "Priya Raman"
+            },
+            "priorInvitees": []
+        },
+        {
+            "id": 4,
+            "pipedriveDealId": "4103",
+            "pipedriveActivityId": "31000503",
+            "title": "Ava Lindqvist \u2014 IceWorks",
+            "clientName": "Erik Lindqvist",
+            "clientNameOverride": "",
+            "displayClientName": "Erik Lindqvist",
+            "location": "IceWorks Skating Complex, 3485 Concord Rd, Aston, PA 19014",
+            "lat": 39.8673,
+            "lng": -75.4294,
+            "shootAt": "2026-12-05T14:00:00.000Z",
+            "durationMinutes": 120,
+            "status": "confirmed",
+            "confirmedVideographerId": 4,
+            "driveFolderId": "",
+            "driveFolderUrl": "",
+            "driveError": "",
+            "notes": "",
+            "queueEnabled": false,
+            "createdAt": "2026-11-20T01:48:38.831Z",
+            "updatedAt": "2026-12-01T01:48:38.917Z",
+            "confirmedVideographer": {
+                "id": 4,
+                "name": "Owen Sullivan"
+            },
+            "currentInvitee": null,
+            "priorInvitees": [
+                {
+                    "id": 6,
+                    "shootId": 4,
+                    "videographerId": 4,
+                    "rank": 0,
+                    "score": 4.532396236496228,
+                    "driveMinutes": 26.76037635037717,
+                    "driveMiles": 20.07028226278288,
+                    "eventId": "fake-945dc97d1d00",
+                    "calendarError": "",
+                    "calendarLastAttemptAt": null,
+                    "drivePermissionId": "",
+                    "status": "accepted",
+                    "sentAt": "2026-11-25T01:48:38.910Z",
+                    "expiresAt": "2026-11-26T01:48:38.910Z",
+                    "respondedAt": "2026-11-25T13:48:38.913Z",
+                    "queueWaitHours": 24,
+                    "deadlineNotifiedAt": null,
+                    "videographerName": "Owen Sullivan"
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "pipedriveDealId": "4104",
+            "pipedriveActivityId": "31000504",
+            "title": "Noah Brennan \u2014 Rye Playland",
+            "clientName": "Kelly Brennan",
+            "clientNameOverride": "",
+            "displayClientName": "Kelly Brennan",
+            "location": "Rye Playland Ice Casino, Playland Pkwy, Rye, NY 10580",
+            "lat": 40.9686,
+            "lng": -73.6696,
+            "shootAt": "2026-12-06T22:00:00.000Z",
+            "durationMinutes": 120,
+            "status": "pending",
+            "confirmedVideographerId": null,
+            "driveFolderId": "",
+            "driveFolderUrl": "",
+            "driveError": "",
+            "notes": "",
+            "queueEnabled": false,
+            "createdAt": "2026-11-19T01:48:38.834Z",
+            "updatedAt": "2026-12-01T01:48:38.834Z",
+            "confirmedVideographer": null,
+            "currentInvitee": {
+                "id": 11,
+                "shootId": 5,
+                "videographerId": 7,
+                "rank": 0,
+                "score": 4.584908034836186,
+                "driveMinutes": 11.50919651638139,
+                "driveMiles": 8.631897387286044,
+                "eventId": "fake-96fdee7376c4",
+                "calendarError": "",
+                "calendarLastAttemptAt": null,
+                "drivePermissionId": "",
+                "status": "pending",
+                "sentAt": "2026-11-29T21:00:38.973Z",
+                "expiresAt": "2026-11-30T21:00:38.973Z",
+                "respondedAt": null,
+                "queueWaitHours": 24,
+                "deadlineNotifiedAt": null,
+                "videographerName": "Hannah Weiss"
+            },
+            "priorInvitees": []
+        },
+        {
+            "id": 6,
+            "pipedriveDealId": "4105",
+            "pipedriveActivityId": "31000505",
+            "title": "Stamford Sharks 12U",
+            "clientName": "",
+            "clientNameOverride": "",
+            "displayClientName": "",
+            "location": "Stamford Twin Rinks, 1063 Hope St, Stamford, CT 06907",
+            "lat": 41.0915,
+            "lng": -73.5228,
+            "shootAt": "2026-12-07T13:00:00.000Z",
+            "durationMinutes": 120,
+            "status": "pending",
+            "confirmedVideographerId": null,
+            "driveFolderId": "",
+            "driveFolderUrl": "",
+            "driveError": "",
+            "notes": "",
+            "queueEnabled": false,
+            "createdAt": "2026-11-18T01:48:38.838Z",
+            "updatedAt": "2026-12-01T01:48:38.838Z",
+            "confirmedVideographer": null,
+            "currentInvitee": null,
+            "priorInvitees": []
+        },
+        {
+            "id": 7,
+            "pipedriveDealId": "4106",
+            "pipedriveActivityId": "31000506",
+            "title": "Leo Marchetti \u2014 Bentley Arena",
+            "clientName": "Gina Marchetti",
+            "clientNameOverride": "",
+            "displayClientName": "Gina Marchetti",
+            "location": "Bentley Arena, 175 Forest St, Waltham, MA 02452",
+            "lat": 42.3865,
+            "lng": -71.2206,
+            "shootAt": "2026-12-09T20:00:00.000Z",
+            "durationMinutes": 120,
+            "status": "confirmed",
+            "confirmedVideographerId": 11,
+            "driveFolderId": "",
+            "driveFolderUrl": "",
+            "driveError": "",
+            "notes": "",
+            "queueEnabled": false,
+            "createdAt": "2026-11-17T01:48:38.842Z",
+            "updatedAt": "2026-12-01T01:48:38.937Z",
+            "confirmedVideographer": {
+                "id": 11,
+                "name": "Nora Fitzgerald"
+            },
+            "currentInvitee": null,
+            "priorInvitees": [
+                {
+                    "id": 7,
+                    "shootId": 7,
+                    "videographerId": 11,
+                    "rank": 0,
+                    "score": 4.7534801720846085,
+                    "driveMinutes": 14.651982791539153,
+                    "driveMiles": 10.988987093654364,
+                    "eventId": "fake-6766cc39eeb4",
+                    "calendarError": "",
+                    "calendarLastAttemptAt": null,
+                    "drivePermissionId": "",
+                    "status": "accepted",
+                    "sentAt": "2026-11-25T01:48:38.926Z",
+                    "expiresAt": "2026-11-26T01:48:38.926Z",
+                    "respondedAt": "2026-11-25T13:48:38.933Z",
+                    "queueWaitHours": 24,
+                    "deadlineNotifiedAt": null,
+                    "videographerName": "Nora Fitzgerald"
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "pipedriveDealId": "4107",
+            "pipedriveActivityId": "31000507",
+            "title": "Owen Price \u2014 Igloo",
+            "clientName": "Sarah Price",
+            "clientNameOverride": "",
+            "displayClientName": "Sarah Price",
+            "location": "Igloo Ice Rink, 160 Kingston Rd, Ashland, PA",
+            "lat": 40.0437,
+            "lng": -75.1066,
+            "shootAt": "2026-12-11T01:00:00.000Z",
+            "durationMinutes": 120,
+            "status": "pending",
+            "confirmedVideographerId": null,
+            "driveFolderId": "",
+            "driveFolderUrl": "",
+            "driveError": "",
+            "notes": "",
+            "queueEnabled": false,
+            "createdAt": "2026-11-16T01:48:38.846Z",
+            "updatedAt": "2026-12-01T01:48:38.846Z",
+            "confirmedVideographer": null,
+            "currentInvitee": null,
+            "priorInvitees": []
+        },
+        {
+            "id": 9,
+            "pipedriveDealId": "4108",
+            "pipedriveActivityId": "31000508",
+            "title": "Cranberry Cougars 15U",
+            "clientName": "Ray Ostrowski",
+            "clientNameOverride": "",
+            "displayClientName": "Ray Ostrowski",
+            "location": "UPMC Lemieux Sports Complex, 8000 Cranberry Springs Dr, Cranberry Township, PA 16066",
+            "lat": 40.6964,
+            "lng": -80.0952,
+            "shootAt": "2026-12-12T18:00:00.000Z",
+            "durationMinutes": 120,
+            "status": "failed",
+            "confirmedVideographerId": null,
+            "driveFolderId": "",
+            "driveFolderUrl": "",
+            "driveError": "",
+            "notes": "",
+            "queueEnabled": false,
+            "createdAt": "2026-11-15T01:48:38.850Z",
+            "updatedAt": "2026-12-01T01:48:38.850Z",
+            "confirmedVideographer": null,
+            "currentInvitee": null,
+            "priorInvitees": [
+                {
+                    "id": 12,
+                    "shootId": 9,
+                    "videographerId": 6,
+                    "rank": 0,
+                    "score": 4.080603992980955,
+                    "driveMinutes": 31.9396007019045,
+                    "driveMiles": 23.954700526428372,
+                    "eventId": "fake-cccbdcab9b86",
+                    "calendarError": "",
+                    "calendarLastAttemptAt": null,
+                    "drivePermissionId": "",
+                    "status": "declined",
+                    "sentAt": "2026-11-27T01:48:38.977Z",
+                    "expiresAt": "2026-11-28T01:48:38.977Z",
+                    "respondedAt": "2026-11-27T13:48:38.981Z",
+                    "queueWaitHours": 24,
+                    "deadlineNotifiedAt": null,
+                    "videographerName": "Diego Alvarez"
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "pipedriveDealId": "4109",
+            "pipedriveActivityId": "31000509",
+            "title": "Mia Torres \u2014 Hollydell",
+            "clientName": "Luis Torres",
+            "clientNameOverride": "",
+            "displayClientName": "Luis Torres",
+            "location": "Hollydell Ice Arena, 601 Hollydell Dr, Sewell, NJ 08080",
+            "lat": 39.7461,
+            "lng": -75.0782,
+            "shootAt": "2026-12-14T15:00:00.000Z",
+            "durationMinutes": 120,
+            "status": "confirmed",
+            "confirmedVideographerId": 1,
+            "driveFolderId": "",
+            "driveFolderUrl": "",
+            "driveError": "",
+            "notes": "",
+            "queueEnabled": false,
+            "createdAt": "2026-11-14T01:48:38.854Z",
+            "updatedAt": "2026-12-01T01:48:38.948Z",
+            "confirmedVideographer": {
+                "id": 1,
+                "name": "Avery Collins"
+            },
+            "currentInvitee": null,
+            "priorInvitees": [
+                {
+                    "id": 8,
+                    "shootId": 10,
+                    "videographerId": 1,
+                    "rank": 0,
+                    "score": 4.669824510914348,
+                    "driveMinutes": 23.017548908565214,
+                    "driveMiles": 17.26316168142391,
+                    "eventId": "fake-34ad8ec25b6a",
+                    "calendarError": "",
+                    "calendarLastAttemptAt": null,
+                    "drivePermissionId": "",
+                    "status": "accepted",
+                    "sentAt": "2026-11-25T01:48:38.940Z",
+                    "expiresAt": "2026-11-26T01:48:38.940Z",
+                    "respondedAt": "2026-11-25T13:48:38.944Z",
+                    "queueWaitHours": 24,
+                    "deadlineNotifiedAt": null,
+                    "videographerName": "Avery Collins"
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "pipedriveDealId": "4110",
+            "pipedriveActivityId": "31000510",
+            "title": "Ben Okafor \u2014 Wall Sports Arena",
+            "clientName": "Ada Okafor",
+            "clientNameOverride": "",
+            "displayClientName": "Ada Okafor",
+            "location": "Wall Sports Arena, 1215 NJ-34, Wall Township, NJ 07719",
+            "lat": 40.1709,
+            "lng": -74.0817,
+            "shootAt": "2026-12-16T21:00:00.000Z",
+            "durationMinutes": 120,
+            "status": "pending",
+            "confirmedVideographerId": null,
+            "driveFolderId": "",
+            "driveFolderUrl": "",
+            "driveError": "",
+            "notes": "",
+            "queueEnabled": false,
+            "createdAt": "2026-11-13T01:48:38.858Z",
+            "updatedAt": "2026-12-01T01:48:38.858Z",
+            "confirmedVideographer": null,
+            "currentInvitee": null,
+            "priorInvitees": []
+        }
+    ],
+    "byState": {
+        "CT": [
+            {
+                "id": 9,
+                "name": "Grace Kim",
+                "email": "grace@example.com",
+                "phone": "+15550100008",
+                "city": "Stamford",
+                "state": "CT",
+                "serviceStates": [
+                    "CT",
+                    "NY"
+                ],
+                "rating": 4.5,
+                "active": true,
+                "hasCoords": true
+            },
+            {
+                "id": 7,
+                "name": "Hannah Weiss",
+                "email": "hannah@example.com",
+                "phone": "+15550100006",
+                "city": "White Plains",
+                "state": "NY",
+                "serviceStates": [
+                    "CT",
+                    "NY"
+                ],
+                "rating": 4.7,
+                "active": true,
+                "hasCoords": true
+            }
+        ],
+        "DE": [
+            {
+                "id": 12,
+                "name": "Caleb Nguyen",
+                "email": "caleb@example.com",
+                "phone": "+15550100011",
+                "city": "Newark",
+                "state": "DE",
+                "serviceStates": [
+                    "DE",
+                    "PA"
+                ],
+                "rating": 3.6,
+                "active": true,
+                "hasCoords": true
+            },
+            {
+                "id": 4,
+                "name": "Owen Sullivan",
+                "email": "owen@example.com",
+                "phone": "+15550100003",
+                "city": "King of Prussia",
+                "state": "PA",
+                "serviceStates": [
+                    "DE",
+                    "NJ",
+                    "PA"
+                ],
+                "rating": 4.8,
+                "active": true,
+                "hasCoords": true
+            }
+        ],
+        "MA": [
+            {
+                "id": 11,
+                "name": "Nora Fitzgerald",
+                "email": "nora@example.com",
+                "phone": "+15550100010",
+                "city": "Boston",
+                "state": "MA",
+                "serviceStates": [
+                    "MA",
+                    "NH"
+                ],
+                "rating": 4.9,
+                "active": true,
+                "hasCoords": true
+            },
+            {
+                "id": 10,
+                "name": "Sam Ortiz",
+                "email": "sam@example.com",
+                "phone": "+15550100009",
+                "city": "Worcester",
+                "state": "MA",
+                "serviceStates": [
+                    "MA",
+                    "RI"
+                ],
+                "rating": 4.2,
+                "active": true,
+                "hasCoords": true
+            }
+        ],
+        "ME": [],
+        "NH": [
+            {
+                "id": 11,
+                "name": "Nora Fitzgerald",
+                "email": "nora@example.com",
+                "phone": "+15550100010",
+                "city": "Boston",
+                "state": "MA",
+                "serviceStates": [
+                    "MA",
+                    "NH"
+                ],
+                "rating": 4.9,
+                "active": true,
+                "hasCoords": true
+            }
+        ],
+        "NJ": [
+            {
+                "id": 1,
+                "name": "Avery Collins",
+                "email": "avery@example.com",
+                "phone": "+15550100000",
+                "city": "Cherry Hill",
+                "state": "NJ",
+                "serviceStates": [
+                    "NJ",
+                    "PA"
+                ],
+                "rating": 4.9,
+                "active": true,
+                "hasCoords": true
+            },
+            {
+                "id": 2,
+                "name": "Marcus Bell",
+                "email": "marcus@example.com",
+                "phone": "+15550100001",
+                "city": "Toms River",
+                "state": "NJ",
+                "serviceStates": [
+                    "NJ"
+                ],
+                "rating": 4.6,
+                "active": true,
+                "hasCoords": true
+            },
+            {
+                "id": 3,
+                "name": "Priya Raman",
+                "email": "priya@example.com",
+                "phone": "+15550100002",
+                "city": "Morristown",
+                "state": "NJ",
+                "serviceStates": [
+                    "NJ",
+                    "NY"
+                ],
+                "rating": 4.3,
+                "active": true,
+                "hasCoords": true
+            },
+            {
+                "id": 13,
+                "name": "Jordan Price",
+                "email": "jordan@example.com",
+                "phone": "+15550100012",
+                "city": "Freehold",
+                "state": "NJ",
+                "serviceStates": [
+                    "NJ"
+                ],
+                "rating": 3.9,
+                "active": false,
+                "hasCoords": true
+            },
+            {
+                "id": 4,
+                "name": "Owen Sullivan",
+                "email": "owen@example.com",
+                "phone": "+15550100003",
+                "city": "King of Prussia",
+                "state": "PA",
+                "serviceStates": [
+                    "DE",
+                    "NJ",
+                    "PA"
+                ],
+                "rating": 4.8,
+                "active": true,
+                "hasCoords": true
+            }
+        ],
+        "NY": [
+            {
+                "id": 9,
+                "name": "Grace Kim",
+                "email": "grace@example.com",
+                "phone": "+15550100008",
+                "city": "Stamford",
+                "state": "CT",
+                "serviceStates": [
+                    "CT",
+                    "NY"
+                ],
+                "rating": 4.5,
+                "active": true,
+                "hasCoords": true
+            },
+            {
+                "id": 3,
+                "name": "Priya Raman",
+                "email": "priya@example.com",
+                "phone": "+15550100002",
+                "city": "Morristown",
+                "state": "NJ",
+                "serviceStates": [
+                    "NJ",
+                    "NY"
+                ],
+                "rating": 4.3,
+                "active": true,
+                "hasCoords": true
+            },
+            {
+                "id": 7,
+                "name": "Hannah Weiss",
+                "email": "hannah@example.com",
+                "phone": "+15550100006",
+                "city": "White Plains",
+                "state": "NY",
+                "serviceStates": [
+                    "CT",
+                    "NY"
+                ],
+                "rating": 4.7,
+                "active": true,
+                "hasCoords": true
+            },
+            {
+                "id": 8,
+                "name": "Tyler Brooks",
+                "email": "tyler@example.com",
+                "phone": "+15550100007",
+                "city": "Long Island City",
+                "state": "NY",
+                "serviceStates": [
+                    "NY"
+                ],
+                "rating": 3.8,
+                "active": true,
+                "hasCoords": true
+            }
+        ],
+        "PA": [
+            {
+                "id": 12,
+                "name": "Caleb Nguyen",
+                "email": "caleb@example.com",
+                "phone": "+15550100011",
+                "city": "Newark",
+                "state": "DE",
+                "serviceStates": [
+                    "DE",
+                    "PA"
+                ],
+                "rating": 3.6,
+                "active": true,
+                "hasCoords": true
+            },
+            {
+                "id": 1,
+                "name": "Avery Collins",
+                "email": "avery@example.com",
+                "phone": "+15550100000",
+                "city": "Cherry Hill",
+                "state": "NJ",
+                "serviceStates": [
+                    "NJ",
+                    "PA"
+                ],
+                "rating": 4.9,
+                "active": true,
+                "hasCoords": true
+            },
+            {
+                "id": 4,
+                "name": "Owen Sullivan",
+                "email": "owen@example.com",
+                "phone": "+15550100003",
+                "city": "King of Prussia",
+                "state": "PA",
+                "serviceStates": [
+                    "DE",
+                    "NJ",
+                    "PA"
+                ],
+                "rating": 4.8,
+                "active": true,
+                "hasCoords": true
+            },
+            {
+                "id": 6,
+                "name": "Diego Alvarez",
+                "email": "diego@example.com",
+                "phone": "+15550100005",
+                "city": "Pittsburgh",
+                "state": "PA",
+                "serviceStates": [
+                    "PA"
+                ],
+                "rating": 4.4,
+                "active": true,
+                "hasCoords": true
+            },
+            {
+                "id": 5,
+                "name": "Lena Park",
+                "email": "lena@example.com",
+                "phone": "+15550100004",
+                "city": "Allentown",
+                "state": "PA",
+                "serviceStates": [
+                    "PA"
+                ],
+                "rating": 4.1,
+                "active": true,
+                "hasCoords": true
+            }
+        ],
+        "RI": [
+            {
+                "id": 10,
+                "name": "Sam Ortiz",
+                "email": "sam@example.com",
+                "phone": "+15550100009",
+                "city": "Worcester",
+                "state": "MA",
+                "serviceStates": [
+                    "MA",
+                    "RI"
+                ],
+                "rating": 4.2,
+                "active": true,
+                "hasCoords": true
+            }
+        ],
+        "VT": []
+    },
+    "attention": [
+        {
+            "id": 5,
+            "at": "2026-12-01T01:48:39.017Z",
+            "kind": "booking_needed",
+            "shootId": 6,
+            "message": "A new shoot arrived and needs a videographer booked manually.",
+            "resolvedAt": null
+        },
+        {
+            "id": 4,
+            "at": "2026-12-01T01:48:39.013Z",
+            "kind": "booking_needed",
+            "shootId": 5,
+            "message": "Hannah Weiss has not responded by their 24-hour booking deadline. Their Calendar invite remains active until you send it to someone else.",
+            "resolvedAt": null
+        },
+        {
+            "id": 3,
+            "at": "2026-12-01T01:48:39.009Z",
+            "kind": "booking_needed",
+            "shootId": 9,
+            "message": "Diego Alvarez declined the shoot. Their Calendar invite remains in place until you manually send it to someone else.",
+            "resolvedAt": null
+        },
+        {
+            "id": 2,
+            "at": "2026-12-01T01:48:39.005Z",
+            "kind": "booking_needed",
+            "shootId": 2,
+            "message": "A new shoot arrived and needs a videographer booked manually.",
+            "resolvedAt": null
+        },
+        {
+            "id": 1,
+            "at": "2026-12-01T01:48:39.001Z",
+            "kind": "booking_needed",
+            "shootId": 1,
+            "message": "Marcus Bell declined the shoot. Their Calendar invite remains in place until you manually send it to someone else.",
+            "resolvedAt": null
+        }
+    ],
+    "mode": {
+        "liveWrites": false,
+        "testing": false,
+        "automation": false,
+        "calendar": "fake",
+        "drive": "off",
+        "clickup": "fake",
+        "pipedriveRead": false,
+        "pipedriveWrite": false,
+        "pipedriveWebhook": false,
+        "facebookWebhook": false,
+        "ownerEmail": false,
+        "opportunitiesSync": false,
+        "footageFeed": false,
+        "reminders": "off"
+    }
+}
