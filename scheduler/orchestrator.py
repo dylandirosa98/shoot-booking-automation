@@ -883,6 +883,29 @@ def build_invite_notes(description_type: str | None, fields: dict, notes: str | 
     )
 
 
+def withdraw_other_invites(shoot: Shoot, keep_videographer_id: int | None) -> int:
+    """PuckPro Studio put someone else on the shoot (or no one): every other live invite is withdrawn.
+
+    Their Calendar event is deleted and an accepted invite loses its Drive share, so a later "no" on an old
+    event can never take the shoot away from the person Studio chose. Returns how many were withdrawn.
+    """
+    cal = get_client()
+    withdrawn = 0
+    now = timezone.now()
+    others = (Invite.objects.filter(shoot=shoot, status__in=["pending", "accepted"])
+              .exclude(videographer_id=keep_videographer_id).select_related("shoot", "videographer"))
+    for invite in others:
+        if invite.status == "accepted":
+            _remove_drive_access(invite)
+        if invite.google_event_id:
+            cal.cancel_event(invite.google_event_id)
+        invite.status = "cancelled"
+        invite.responded_at = now
+        invite.save(update_fields=["status", "responded_at"])
+        withdrawn += 1
+    return withdrawn
+
+
 def cancel_shoot(shoot: Shoot, reason: str = "Shoot cancelled in Studio.") -> Shoot:
     """Cancel a shoot from a UI (any status): every live (pending/accepted) invite's Calendar
     event is withdrawn and the invite marked cancelled; open "needs attention" items are resolved.

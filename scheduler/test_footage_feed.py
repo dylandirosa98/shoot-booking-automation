@@ -136,3 +136,37 @@ class FootageFeedTests(TestCase):
                 "driveMinutes": 200,
                 "driveMiles": 150.0,
             })
+
+
+class StudioReassignWithdrawsOtherInvitesTests(TestCase):
+    """PuckPro Studio picks the videographer: everyone else's live invite is withdrawn so an old Calendar
+    "no" can't take the shoot away from the person Studio chose (same rule as the platform engine)."""
+
+    def test_assign_withdraws_other_live_invites_and_unassign_withdraws_all(self):
+        now = timezone.now()
+        avery = Videographer.objects.create(name="Avery", email="avery@example.com", state="NJ", rating=4.9)
+        marcus = Videographer.objects.create(name="Marcus", email="marcus@example.com", state="NJ", rating=4.6)
+        shoot = Shoot.objects.create(title="S", location="Rink", shoot_datetime=now + timedelta(days=3), status="confirmed", confirmed_videographer=avery)
+        accepted = Invite.objects.create(shoot=shoot, videographer=avery, rank=0, score=4.0, google_event_id="evt-1", status="accepted", expires_at=now)
+        cancelled = []
+        with mock.patch.dict("os.environ", {"FOOTAGE_FEED_SECRET": "s3cret"}), \
+             mock.patch("scheduler.orchestrator.get_client") as gc:
+            gc.return_value.cancel_event.side_effect = cancelled.append
+            r = self.client.post(f"/api/footage/shoots/{shoot.id}/assign/", data='{"email":"marcus@example.com"}',
+                                 content_type="application/json", HTTP_AUTHORIZATION="Bearer s3cret")
+            self.assertEqual(r.status_code, 200)
+            accepted.refresh_from_db()
+            self.assertEqual(accepted.status, "cancelled")
+            self.assertEqual(cancelled, ["evt-1"])
+            shoot.refresh_from_db()
+            self.assertEqual(shoot.confirmed_videographer_id, marcus.id)
+            # Assigning the same person again withdraws nothing more.
+            self.client.post(f"/api/footage/shoots/{shoot.id}/assign/", data='{"email":"marcus@example.com"}',
+                             content_type="application/json", HTTP_AUTHORIZATION="Bearer s3cret")
+            self.assertEqual(cancelled, ["evt-1"])
+            # Unassign: any remaining live invite is withdrawn too.
+            Invite.objects.filter(pk=accepted.pk).update(status="pending", google_event_id="evt-3")
+            self.client.post(f"/api/footage/shoots/{shoot.id}/assign/", data='{}', content_type="application/json", HTTP_AUTHORIZATION="Bearer s3cret")
+            self.assertEqual(cancelled, ["evt-1", "evt-3"])
+            shoot.refresh_from_db()
+            self.assertEqual((shoot.status, shoot.confirmed_videographer_id), ("pending", None))

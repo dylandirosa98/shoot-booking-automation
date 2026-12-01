@@ -1080,7 +1080,9 @@ def footage_assign_videographer(request, shoot_id):
     email = (payload.get("email") or "").strip()
     name = (payload.get("name") or "").strip()
 
+    from .orchestrator import withdraw_other_invites
     if not email and not name:
+        withdraw_other_invites(shoot, None)
         shoot.confirmed_videographer = None
         shoot.status = "pending"
         shoot.save(update_fields=["status", "confirmed_videographer"])
@@ -1092,9 +1094,15 @@ def footage_assign_videographer(request, shoot_id):
     if not vid:
         return JsonResponse({"error": "videographer_not_found", "email": email, "name": name}, status=404)
 
+    # Someone else was on it (or invited): their invites are withdrawn so they can't undo Studio's choice.
+    if shoot.confirmed_videographer_id != vid.id:
+        withdraw_other_invites(shoot, vid.id)
     shoot.confirmed_videographer = vid
     shoot.status = "confirmed"
     shoot.save(update_fields=["status", "confirmed_videographer"])
+    from .events import record_event, resolve_shoot_events
+    resolve_shoot_events(shoot)
+    record_event("confirmed", f"Assigned to {vid.name} in PuckPro Studio.", shoot.id)
     return JsonResponse({
         "ok": True,
         "shootId": shoot.id,
