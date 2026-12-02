@@ -92,7 +92,7 @@ export async function isContainerUnavailable(response: Response, request?: Reque
  * Answers that mean the request never reached Django. "Container suddenly disconnected" and other proxy errors can
  * come after Django already acted (sent a Calendar invite, created a shoot), so a change is only resent after these.
  */
-const NEVER_DELIVERED = /^(Failed to start container|There is no Container instance|Error proxying request to container: The container is not running)/;
+const NEVER_DELIVERED = /^(Failed to start container|There is no Container instance|Error proxying request to container: (The container is not running|.*the container is not listening))/i;
 
 /** Reads, and webhooks (Pipedrive and Facebook resend those themselves and Django ignores repeats), may always be resent. */
 export function safeToResend(request: Request): boolean {

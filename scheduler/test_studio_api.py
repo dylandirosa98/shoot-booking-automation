@@ -744,6 +744,14 @@ class EventsAutomationLeadsTests(StudioApiTestCase):
                                  "The scheduler is checking replies right now (it does every 5 minutes). Refresh in a minute to see what it found.")
             poll.assert_not_called()
 
+    def test_one_send_per_shoot_at_a_time(self):
+        from .cron import _task_lock
+        with patch("scheduler.orchestrator.manual_send_to_videographer") as send:
+            with _task_lock(f"send-shoot-{self.shoot1.id}"):   # another send for this shoot is in flight
+                r = self.call("POST", f"shoots/{self.shoot1.id}/send", {"action": "send", "videographerId": self.shoot1.invites.first().videographer_id})
+            self.assertEqual(r.status_code, 409, r.content)
+            send.assert_not_called()
+
     def test_poll_counts_acceptances(self):
         with patch.object(FakeCalendarClient, "get_attendee_status", return_value="accepted"):
             body = self.ok("POST", "automation", {})

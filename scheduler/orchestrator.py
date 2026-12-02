@@ -897,11 +897,18 @@ def withdraw_other_invites(shoot: Shoot, keep_videographer_id: int | None) -> in
     for invite in others:
         if invite.status == "accepted":
             _remove_drive_access(invite)
+        fields = ["status"]
+        # Like cancel_shoot: a sent invite keeps its event id as history with the time it was withdrawn; a queued
+        # entry that was never sent just becomes cancelled (so it can still be removed from the queue).
         if invite.google_event_id:
-            cal.cancel_event(invite.google_event_id)
+            try:
+                cal.cancel_event(invite.google_event_id)
+            except Exception:
+                logger.exception("Could not withdraw Calendar event %s for invite %s", invite.google_event_id, invite.id)
+            invite.responded_at = now
+            fields.append("responded_at")
         invite.status = "cancelled"
-        invite.responded_at = now
-        invite.save(update_fields=["status", "responded_at"])
+        invite.save(update_fields=fields)
         withdrawn += 1
     return withdrawn
 

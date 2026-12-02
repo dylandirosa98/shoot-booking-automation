@@ -716,7 +716,13 @@ def send_shoot(request, user, body, shoot_id):
     videographer = Videographer.objects.filter(id=videographer_id, active=True).first()
     if not videographer:
         raise SchedulingError(404, "Choose an active videographer.")
-    invite = manual_send_to_videographer(shoot, videographer)
+    from .cron import TaskBusy, _task_lock
+    # One send per shoot at a time (a double-click, or Studio and the old screen together, must not invite twice).
+    try:
+        with _task_lock(f"send-shoot-{shoot.id}"):
+            invite = manual_send_to_videographer(shoot, videographer)
+    except TaskBusy:
+        raise SchedulingError(409, "An invite for this shoot is being sent right now. Refresh in a moment to see it.") from None
     if invite is None:
         return {"ok": False, "message": f"Saved, but the Calendar invite to {videographer.name} failed. It will be retried automatically."}
     suffix = "" if calendar_is_live() else " (Calendar is in test mode: no email went out.)"
@@ -889,7 +895,13 @@ def patch_edit_job(request, user, body, job_id):
         editor = Editor.objects.filter(id=int_param(body["editorId"], "editor")).first()
     if not job:
         raise SchedulingError(404, "Edit job not found.")
-    job = edit_job_action(job, action, editor)
+    from .cron import TaskBusy, _task_lock
+    # One change per edit job at a time, so a double-click can't create two ClickUp tasks.
+    try:
+        with _task_lock(f"edit-job-{job.id}"):
+            job = edit_job_action(job, action, editor)
+    except TaskBusy:
+        raise SchedulingError(409, "This edit job is being updated right now. Refresh in a moment.") from None
     job.refresh_from_db()
     if action == "retry_clickup":
         message = "ClickUp task created." if job.clickup_task_id else "ClickUp still failed."

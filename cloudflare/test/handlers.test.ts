@@ -73,6 +73,7 @@ describe("visitor requests", () => {
       ["Error proxying request to container: Network connection lost.", 1],
       ["Error proxying request to container: The container is not running, consider calling start()", 2],
       ["Failed to start container: x", 2],
+      ["Error proxying request to container: connect(): Connection refused: the container is not listening on port 8080", 2],
     ] as const) {
       let calls = 0;
       const container: Fetcher = { fetch: async () => (++calls === 1 ? new Response(answer, { status: 500 }) : new Response("{}", { status: 200 })) };

@@ -311,9 +311,14 @@ def manual_send(request, shoot_id):
 
     videographer = get_object_or_404(Videographer, id=videographer_id, active=True)
 
+    from .cron import TaskBusy, _task_lock
     try:
-        manual_send_to_videographer(shoot, videographer)
+        # Same lock as Studio's send: one send per shoot at a time.
+        with _task_lock(f"send-shoot-{shoot.id}"):
+            manual_send_to_videographer(shoot, videographer)
         messages.success(request, f"Manual invite sent to {videographer.name}.")
+    except TaskBusy:
+        messages.error(request, "An invite for this shoot is being sent right now. Refresh in a moment to see it.")
     except ValueError as exc:
         messages.error(request, str(exc))
     return redirect("shoot_detail", shoot_id=shoot.id)
@@ -1097,6 +1102,11 @@ def footage_assign_videographer(request, shoot_id):
     # Someone else was on it (or invited): their invites are withdrawn so they can't undo Studio's choice.
     if shoot.confirmed_videographer_id != vid.id:
         withdraw_other_invites(shoot, vid.id)
+    # Their own sent invite, if it was still waiting for a reply, now counts as accepted: the 5-minute check then
+    # treats them as the confirmed videographer (a later "no" in Calendar reopens the shoot) instead of chasing
+    # a reply or moving on to someone else.
+    Invite.objects.filter(shoot=shoot, videographer=vid, status="pending").exclude(google_event_id="").update(
+        status="accepted", responded_at=timezone.now())
     shoot.confirmed_videographer = vid
     shoot.status = "confirmed"
     shoot.save(update_fields=["status", "confirmed_videographer"])

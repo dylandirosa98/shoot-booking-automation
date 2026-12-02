@@ -170,3 +170,26 @@ class StudioReassignWithdrawsOtherInvitesTests(TestCase):
             self.assertEqual(cancelled, ["evt-1", "evt-3"])
             shoot.refresh_from_db()
             self.assertEqual((shoot.status, shoot.confirmed_videographer_id), ("pending", None))
+
+    def test_assign_keeps_unsent_queue_removable_and_accepts_the_assigned_persons_own_invite(self):
+        from .orchestrator import remove_from_queue
+        now = timezone.now()
+        avery = Videographer.objects.create(name="Avery", email="avery@example.com", state="NJ", rating=4.9)
+        marcus = Videographer.objects.create(name="Marcus", email="marcus@example.com", state="NJ", rating=4.6)
+        jo = Videographer.objects.create(name="Jo", email="jo@example.com", state="NJ", rating=4.1)
+        shoot = Shoot.objects.create(title="S", location="Rink", shoot_datetime=now + timedelta(days=3), status="pending")
+        marcus_live = Invite.objects.create(shoot=shoot, videographer=marcus, rank=0, score=4.0, google_event_id="evt-m", status="pending", expires_at=now + timedelta(hours=20))
+        queued = Invite.objects.create(shoot=shoot, videographer=jo, rank=1, score=3.0, google_event_id="", status="pending", expires_at=now + timedelta(hours=44))
+        with mock.patch.dict("os.environ", {"FOOTAGE_FEED_SECRET": "s3cret"}), \
+             mock.patch("scheduler.orchestrator.get_client") as gc:
+            gc.return_value.cancel_event.side_effect = RuntimeError("Calendar is down")   # never breaks the assign
+            r = self.client.post(f"/api/footage/shoots/{shoot.id}/assign/", data='{"email":"marcus@example.com"}',
+                                 content_type="application/json", HTTP_AUTHORIZATION="Bearer s3cret")
+        self.assertEqual(r.status_code, 200)
+        marcus_live.refresh_from_db()
+        queued.refresh_from_db()
+        self.assertEqual(marcus_live.status, "accepted")           # the 5-minute check now treats Marcus as confirmed
+        self.assertEqual((queued.status, queued.responded_at), ("cancelled", None))
+        remove_from_queue(queued)                                   # a never-sent entry can still be removed
+        self.assertFalse(Invite.objects.filter(pk=queued.pk).exists())
+        self.assertEqual(Invite.objects.filter(shoot=shoot, videographer=avery).count(), 0)
