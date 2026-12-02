@@ -8,6 +8,19 @@ until the Cloudflare version has run for a while.
 **Shipping a change now:** pushing to `main` deploys nothing. Merge it into this branch (or this branch into
 `main`), then `cd cloudflare && npm run deploy` (Docker needed). The container restarts in about 10 s.
 
+**Dec 2, 2026 deploy** (Worker version `06e7d221`, commit `e6e643c` = `feat/studio-api` fast-forwarded into this
+branch; rollback point tagged `pre-studio-api-rollback` = `e4fd5e2`): the private Studio API (`/api/studio/v1/`,
+`STUDIO_API_SECRET`) that video.puckpromedia.com's Schedule tab uses, migration `0021` (events; no database-level
+foreign key, so `e4fd5e2` still runs on it), `?ids=` on the footage feed, one send per shoot / one change per edit job
+(locks, 409 when busy), Studio reassign fixes, and the Worker resends a change only when it never reached Django.
+What happened: the first deploy (06:05 UTC) was built with a rootless Docker (`DOCKER_HOST=unix:///run/user/1000/docker.sock`,
+the user isn't in the `docker` group) and took over 7 minutes to come up ("The container just exited", 1101); it was
+rolled back to `e4fd5e2` (back at 06:18), then deployed again at 06:25 with no downtime (the layers were cached by then).
+Cloudflare's own image switch starts the container with the settings it had before, so `STUDIO_API_SECRET` only
+reached Django after a rotation (`wrangler secret put STUDIO_API_SECRET` with a new value forces one clean restart; the
+same value must then go to puckpro-films). Rollback: platform first (`SCHEDULING_SECTION=off` or its rollback in the
+platform's docs/CLOUDFLARE.md), then `git checkout --detach pre-studio-api-rollback && cd cloudflare && npm run deploy`.
+
 | Live piece | Where |
 |---|---|
 | Scheduler | https://scheduler.puckpromedia.com (Worker `puckpro-scheduler`, Jack's account) |
